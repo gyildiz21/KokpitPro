@@ -19,6 +19,22 @@ Bu depoda çalışan her AI-ajan bu dosyayı okuyarak başlar.
 - **Ölçmeden düzeltme yok:** Önce ölç/profille, sonra optimize et.
 - **Defter-kod senkronu:** Kapanan her dilimin `PLAN.md` satırı aynı oturumda güncellenir.
 
+## Araştırma dayanağı
+
+Mevcut ürün başlangıcının ardından kanıt doğruluğu, AI mimarisi, belge
+işleme, model maliyeti, benchmark, güvenlik, yönetişim veya teknoloji aktarımı
+kararı gerekiyorsa `KOKPIT_RESEARCH_ROOT` ile sağlanan yetkili araştırma
+çalışma alanında önce dizini aç. Yerelde `RESEARCH_INDEX.md`, onaylı paylaşım
+kopyasında `00_COORDINATION/RESEARCH_INDEX.md` kullan. Yalnız ilgili görev,
+ara kayıt veya rapor bölümünü oku. Rutin hata ve küçük değişiklikte bu adımı
+atla. Kök erişilemiyorsa devirde kaydet ve kanıt gerektiren kararı açık tut.
+
+Ajan geliştirme verimliliği, güvenlik ve yönetişim, güvence standartları,
+benchmark ve modele bağlı maliyet başlıklarını görevle eşleştir. Araştırma
+danışma kaynağıdır. `UI-SPEC.md`, `DESIGN.md`, `PLAN.md`, güvenlik kuralları,
+test kapıları ve onaylanmış kararlar bağlayıcıdır. Önemli bulguyu yalnız onaylı
+özel devir kanalıyla ilet. Özel araştırma bilgilerini açık depoya taşıma.
+
 ## Komutlar
 
 ```bash

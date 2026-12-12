@@ -10,11 +10,14 @@
 > seçili madde için ölçülmüş kanıt; kanıt yoksa ölçülemiyor. §10 Uyum motoru
 > Dilim 5 ile teknik olarak CANLIYA açıldı (şema + üç denetçi modülü + gerçek
 > rapor triage kuyruğu/kapatma akışı); ancak §10.7#1'deki aynı doğrulanmış
-> korpusta gerçek çelişki adayı kabulü henüz kapanmadı. Remap kanıta dayalı
+> korpusta gerçek çelişki adayı kabulü henüz kapanmadı; bu kapı **Dilim 5.2**
+> diliminde ayrıca ele alınır — aday uydurulmaz, jenerik eşleşme taşması kabul
+> kanıtı sayılmaz (§10.9). Remap kanıta dayalı
 > öneri paneli Dilim 4 ile canlıya açıldı — öneriler insan-inceleme adayıdır;
 > `Uygula`/otomatik değişiklik yoktur (§5.3, DESIGN D7). Dilim 5.2'nin
-> açıklanabilir kullanıcı akışı bağlayıcı hedef olarak onaylandı; çalışma
-> paketlerinin uygulama ve gerçek-korpus kabulü henüz açıktır (§10.9, DESIGN D8).
+> açıklanabilir kullanıcı akışı uygulanmıştır; doğrulanmış gerçek karar/
+> otorite çifti bulunmadığından gerçek-korpus insan kabulü açık kalır
+> (§10.9, DESIGN D8).
 > **Kapsam:** proje kataloğu, kalıcı yerel/GitHub bağlantı servisi, proje
 > değiştirici, veri izolasyonu, portföy karşılaştırması, tam-yükseklik kabuk,
 > Harita/Zaman/Delta/**Uyum** yüzeyleri ve Harita bağlamı Remap öneri paneli.
@@ -51,9 +54,11 @@ rengin tek kayıt yerindeki adı.
 | Kanonik ad (kod ne diyorsa o) | Yasak/dağınık kullanımlar | Sahip dosya |
 |---|---|---|
 | **RoadmapScan + PhaseFileScan** | ~~PhaseSlice[]~~ · ~~"Kokpit-IR v0"~~ | `kokpit/parser/schema.ts` |
-| **Kokpit-IR v0.2** (sync/violations/conflicts) | — | Dilim 5'te gelir |
-| **Dilim 0–5.2** (faz numaraları) | ~~D0/D1… önekleri~~ — DESIGN D1–D8 ile karışır | PLAN.md |
+| **Kokpit-IR v0.2** (sync/violations/conflicts) | — | Dilim 5'te geldi |
+| **Dilim 0–5.2** (faz numaraları; 5.2 dahil) | ~~D0/D1… önekleri~~ — DESIGN D1–D8 ile karışır | PLAN.md |
 | **D1–D8** | yalnız DESIGN karar ID'sidir, faz DEĞİLDİR | DESIGN.md |
+| **"D5.2" kod yorumu** | DESIGN D5·sürümlü-şema kararının kısaltmasıdır; **"Dilim 5.2" ürün dilimi DEĞİLDİR** | DESIGN.md D5 notu |
+| **ExplanationEnvelope v1** | açıklama katmanı; ölçüm sözleşmelerinden ayrı projection | Dilim 5.2 |
 | **--st-done/partial/open/go** | ~~--done/--progress/--planned~~ | UI-SPEC §3.1 |
 
 
@@ -694,60 +699,91 @@ Tümü Zod'lu; UI yalnız kayıtları dizer, tek sağlık yüzdesi üretmez.
 
 ### §10.9 Dilim 5.2 — Gerçek Korpus Karar Bütünlüğü ve Açıklanabilir Kokpit
 
+> **Dilim 5.2 — "Gerçek Korpus Karar Bütünlüğü ve Açıklanabilir Kokpit"**
+> ayrı bir ürün dilimidir (PLAN.md). Bu bölüm onun arayüz sözleşmesidir;
+> DESIGN D8 ile birlikte okunur. Adlandırma: DESIGN D5 altındaki "D5.2"
+> kod-yorum kısaltması **bu dilim değildir** (bkz. §0.1, DESIGN D5 notu).
+>
 > **Patron kabulü (2026-08-31):** Kokpit yalnız teknik kaydı göstermeyecek;
 > kullanıcının kaydı anlamasını, güvenli eylemi seçmesini ve sonucu yeniden
 > doğrulamasını sağlayacaktır. Onaylanan hedef akış:
 > **tespit → anlama → eylem → yeniden ölçüm/doğrulama**.
 
-Bu ürün dilimi, DESIGN D5'in 2. maddesindeki SaaS/şema evrim sınırıyla aynı
-şey değildir. `Dilim 5.2` PLAN fazıdır; tasarım karar kimlikleri D1–D8 olarak
-ayrı kalır.
+#### §10.9.1 Karar bütünlüğü — gerçek korpus sertliği
 
-#### §10.9.1 Bilgi hiyerarşisi
+1. Uyum motorunun çelişki adayları gerçek korpus üzerinde yanlış-pozitif
+   reddedecek şekilde serttir: tarih, yıl, "açık", "adı", "backend" gibi
+   genel/tek başına ayırt edici olmayan tokenlar konu kesişimi SAYILMAZ;
+   salt kelime kesişimi çelişki değildir.
+2. Aday, cümle/madde düzeyinde ölçülür: eski otorite gerçekten sınırlayıcı,
+   yeni otorite gerçekten genişletici/ters yönlü hüküm taşımalıdır. Farklı
+   karar akışlarının ilgisiz bölümleri eşleştirilemez.
+3. Aday kaydında iki kaynak yolu, satır/bölüm konumu, gözlem tarihleri,
+   yön (kısıt→genişletme) ve ayırt edici ortak konu bulunur.
+4. Hiç gerçek aday yoksa sonuç dürüstçe **0** kalır; kayıt sınırının (64)
+   dolması başarı değil, jenerik eşleşme taşmasıdır ve raporda ayrıca
+   belirtilir.
+5. Gerçek tarama salt okunurdur; korpus test fixture'ına topluca
+   kopyalanmaz, kişisel veri kaydedilmez. Testlerde yalnız en küçük
+   anonim/sentetik karşı örnekler kullanılır.
+6. Gerçek aday bulunursa teknik motor sonucu `candidate` olarak kalır;
+   insan doğrulaması olmadan `open-conflict` veya kabul kanıtına dönüşmez.
+   Dilim 5'in gerçek korpus kabul kutusu, doğrulanmış bir karar/otorite
+   çifti insanca onaylanmadan AÇIK kalır.
 
-Uyum, Delta ve faz denetçisi aynı üç katmanı kullanır:
+#### §10.9.2 Açıklama sözleşmesi — ExplanationEnvelope v1
 
-1. **Anlam:** `Ne oldu?` ve kullanıcının işine etkisi olan `Neden önemli?`.
-2. **Eylem:** en az bir güvenli `Önerilen eylem` ve `Nasıl doğrularım?` adımı.
-3. **Teknik kanıt:** dosya/satır, `reasonCode`, `ruleReference`, ölçüm kapsamı
-   ve `sourceRevision`; varsayılan olarak açılır ikincil ayrıntıdır.
+1. Uyum/Delta/Zaman yüzeyleri, ölçüm sözleşmelerini bozmadan ayrı ve
+   sürümlü bir açıklama katmanı (`ExplanationEnvelope v1`, DESIGN D8)
+   tüketir: `Ne oldu? · Bu neden önemli? · Önerilen ilk eylem nedir? ·
+   Düzeltmenin doğrulandığı nasıl anlaşılır?` dörtlüsü her bulgu için
+   görünürdür.
+2. Dosya yolu, `reasonCode`, `ruleReference`, `sourceRevision` ve teknik
+   mesaj **"Teknik kanıt"** açılır ikincil bölümünde kalır; kapalıyken bile
+   kullanıcı eylemi anlaşılırdır.
+3. AI kapalıyken bütün yolculuk deterministik TR/EN katalogla çalışır;
+   AI bağlıysa ek açıklama ayrı **"AI YORUMU"** katmanında, provenance
+   (provider/model/zaman/revision/sınırlar) görünür şekilde durur ve
+   ölçülen bulguyu, kenarı, ciddiyeti, durumu veya kabul sonucunu
+   değiştiremez.
 
-Temel anlam ve eylem metni deterministik TR/EN katalogdan gelir. Ürünün
-anlaşılabilirliği bir LLM'in bulunmasına, ağa veya ücretli çağrıya bağlı olamaz.
+#### §10.9.3 Uyum kuyruğu bilgi mimarisi (güncelleme)
 
-#### §10.9.2 Yüzey davranışları
+1. Satır: sade bulgu adı → etkilenen dosya/kayıt sayısı → neden önemli →
+   önerilen eylem → ciddiyet → açılabilir teknik ayrıntı.
+2. Aynı kurala ait tekrarlar kural + uygun kapsam temelinde gruplanır;
+   kullanıcı tekil satırlara iner. **Gruplama ölçülen kayıt sayısını
+   değiştırmaz.**
+3. "Bileşende hex" bulgusu en az: tasarım tutarsızlığı riski, rengin
+   `--st-*` tokenına taşınması gerektiği ve düzeltme sonrası koşulacak
+   kontrol bilgisini taşır.
+4. Defter senkronunda `near-miss`, `roadmapBox`, `handoff` kodları ilk
+   katmanda gösterilmez; "Plan kaydı ile teslim kaydı uyuşmuyor", "Faz
+   belgesi eksik veya eski", "Teslim kaydı bu dilime bağlanmamış" gibi
+   kullanıcı diline çevrilir; kod açılır teknik bölümde kalır.
 
-- **Zaman:** `Dilim 5` ve `Dilim 5.2` ayrı satırlardır. Teknik teslim, gerçek
-  korpus kabulü ve insan onayı birbirine karıştırılmaz.
-- **Uyum:** aynı kural ve anlamlı kapsam altındaki tekrarlar önce gruplanır;
-  grup toplamı tekil ölçülmüş kayıt sayısını değiştirmez ve kullanıcı tekil
-  dosyalara iner. `nearMiss`, `roadmapBox` ve `handoff` gibi makine terimleri
-  ilk katmanda kullanıcı diline çevrilir.
-- **Delta:** `no-mapping`, `stale-receipt`, `no-local-checkout` ve diğer
-  ölçemezlik durumları boş beyaz alan değildir. Neden + uygun güvenli eylem
-  görünür; yalnız bayat makbuz yeniden indekslemeye, yerel checkout yokluğu
-  ise yerel çalışma kopyısı bağlamaya yönlendirir.
-- **Bağlam izolasyonu:** görünüm değiştiğinde sağ denetçi seçili yüzeyle
-  eşleşir veya sıfırlanır; Uyum kaydı Delta yanında ilgisiz biçimde kalamaz.
+#### §10.9.4 Delta ve zaman (güncelleme)
 
-#### §10.9.3 Opsiyonel AI yorumu
+1. Delta ölçülemediğinde boş beyaz alan yoktur: neden ölçülemediği, hangi
+   verinin eksik olduğu ve güvenli eylem görünür (`stale-receipt` →
+   Yeniden indeksle; `no-local-checkout` → yerel çalışma kopyası bağlama
+   açıklaması — yeniden indeksleme olarak YANLIŞ sunulmaz; `no-mapping` →
+   plan maddesine doğrulanabilir yol/test bağlama eylemleri).
+2. Görünüm değişiminde ilgisiz denetçi açık kalmaz; denetçi seçili Delta
+   maddesiyle eşleşir veya sıfırlanır.
+3. Zaman görünümünde "Dilim 5" ve "Dilim 5.2" ayrı başlık ve maddelerle
+   görünür; dilim açıkken bile listede kalır. "Kabul açık" ile "teknik
+   motor yapılmadı" aynı gibi sunulmaz; başlık, amaç, yapılan kısımlar ve
+   gerçek korpus/insan-kabulu sınırı ayrı gösterilir.
 
-AI açıklaması ayrı ve görünür `AI YORUMU` katmanıdır. Repo bazında açık opt-in
-olmadan çağrılmaz; sunucu tarafında ve env ile yapılandırılır. Çıktı en az
-`sourceRevision`, sağlayıcı/model, üretim zamanı ve sınırlarını taşır. Revizyon
-değişince bayat sayılır; sağlayıcı hatasında deterministik açıklama korunur.
-
-AI; ölçülmüş düğüm/kenar, ciddiyet, ihlal durumu, Delta modu veya kabul
-sonucunu değiştiremez; kayıt kapatamaz; çelişkiyi doğrulayamaz; otomatik kod
-değişikliği başlatamaz. Olası yol/çözüm yalnız `ÖNERİ / PROPOSED` kalır.
-
-#### §10.9.4 Kabul
+#### §10.9.5 Kabul
 
 1. AI kapalıyken `Ne oldu / Neden önemli / Önerilen eylem / Nasıl doğrularım`
-   akışı TR/EN ve 1440/1024/768 genişliklerinde tamamlanır.
-2. Uyum tekrarları gruplanır fakat ölçülmüş tekil toplam ve kanıta iniş korunur.
-3. Delta'nın ölçülmüş ve ölçülemeyen gerçek-server senaryolarında uygun neden
-   ve eylem görünür; ilgisiz denetçi bağlamı taşınmaz.
+   akışı Uyum, Delta ve faz denetçisinde TR/EN çalışır.
+2. Uyum tekrarları gruplanır fakat ölçülmüş tekil toplam ve kanıta iniş
+   korunur; makine kodları ilk bilgi katmanında kullanıcı diliyle açıklanır.
+3. Delta'nın ölçülmüş ve ölçülemeyen gerçek-sunucu senaryolarında uygun neden
+   ve eylem görünür; görünüm değişince ilgisiz denetçi bağlamı taşınmaz.
 4. AI fixture koşumunda yorum açıkça etiketlidir, revizyona bağlıdır ve ölçüm
    IR'ını değiştirmez; sağlayıcı hatası deterministik açıklamayı bozmaz.
 5. Gerçek korpus adayı yoksa karar kabulü açık kalır. Fixture, genel-token
@@ -933,6 +969,14 @@ halka açık repoları anonim salt-okur; özel repolar yalnız sunucu tarafı Gi
 App kurulumu veya sunucu tokenı varsa açılır. App kurulumu yokken özel repo
 404/izin hatası hazır proje gibi kaydedilmez.
 
+**Özel inceleme yayını varyantı:** `/api/health` `mode:'cloud'` döndürdüğünde
+bağlantı diyaloğu yalnız GitHub seçeneğini gösterir ve nedenini sade dille
+açıklar; yerel yol alanı çizilmez. Bu varyant mevcut yerel-önce ürünün yerine
+geçmez. Bulutta Basic erişim kapısı aşılmadan ürün yüzeyi/API açılmaz; sağlık
+ucu sır veya sunucu dosya yolu göstermez. GitHub-only kayıtlar plan/zaman/uyum
+yüzeylerini besler; yerel checkout gerektiren harita/remap/delta ölçümleri
+`no-local-checkout` sınırını dürüstçe korur.
+
 ### §12.10 Kabul senaryoları
 
 1. Kullanıcı Projeler ekranından `Proje ekle` → `Yerel repo` → doğrula →
@@ -948,3 +992,6 @@ App kurulumu veya sunucu tokenı varsa açılır. App kurulumu yokken özel repo
    `ölçülemiyor` gösterir.
 7. 1440×900, 1024×768 ve 768×1024 görünümünde yatay gövde taşması, alt boş bant,
    isimsiz kontrol veya erişilemeyen temel eylem yoktur.
+8. Cloud modunda anonim ürün isteği 401 + Basic challenge, kimlikli ürün isteği
+   200; `/PLAN.md` ve `/kokpit/server.ts` 404; yerel repo POST'u 403; yabancı
+   origin mutasyonu 403; health 200 ve yerel dosya yolu içermeyen yanıt verir.

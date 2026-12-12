@@ -8,7 +8,8 @@
     "dev": "tsx watch --include \"kokpit/ui/**/*\" kokpit/server.ts",
     "start": "tsx kokpit/server.ts",
     "build": "node scripts/build.mjs",
-    "start:prod": "node dist/server.mjs",
+    "start:prod": "node dist/server.js",
+    "smoke:prod": "node scripts/production-smoke.mjs",
     "service:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/service.ps1 install",
     "service:uninstall": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/service.ps1 uninstall",
     "service:start": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/service.ps1 start",
@@ -41,5 +42,8 @@
     "tsx": "^4.19.0",
     "typescript": "^5.5.4",
     "vitest": "^4.1.11"
+  },
+  "engines": {
+    "node": "20.x"
   }
 }

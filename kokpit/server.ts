@@ -10,17 +10,40 @@ import { DeltaHistoryStore } from './delta/history';
 import { DeltaResult, type BaseRevision } from './delta/schema';
 import { buildCompliance } from './check/index';
 import { applyClosures, ComplianceClosureStore } from './check/closures';
-import { ClosureRequest } from './check/schema';
+import { ComplianceReport, ClosureRequest, type Violation } from './check/schema';
+import {
+    buildConflictEnvelope,
+    buildCoverageEnvelope,
+    buildDeltaEnvelope,
+    buildSliceEnvelope,
+    buildSyncEnvelope,
+    buildViolationEnvelope,
+    createExplainAiProvider,
+    explainAiFallback,
+    mergeAiExplanation,
+    type AiMergeMeta,
+    type ExplanationEnvelope,
+    type ExplanationSubjectKind,
+} from './explain';
 import { GithubVerificationError, githubAuthConfiguration, indexGithubProject, type GithubProjectInput } from './projects/github';
 import { indexLocalProject, refreshProjectFreshness, type LocalProjectInput } from './projects/local';
 import { ProjectRegistry } from './projects/registry';
-import type { ProjectRecord } from './projects/schema';
+import type { ProjectRecord, RegistryFile } from './projects/schema';
 import { buildRemapReport } from './remap/service';
+import {
+    isCloudLocalRoute,
+    isCloudStaticPathAllowed,
+    isRequestAuthorized,
+    isTrustedHost,
+    isTrustedMutationOrigin,
+    resolveRuntimeConfig,
+} from './runtime/config';
 import { resolveUiAssets, type UiAssets } from './ui/assets';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const PORT = Number.parseInt(process.env.PORT || '4173', 10);
-const HOST = process.env.HOST || '127.0.0.1';
+const RUNTIME = resolveRuntimeConfig();
+const PORT = RUNTIME.port;
+const HOST = RUNTIME.host;
 const KEEP_ALIVE_TIMEOUT_MS = 65_000;
 const HEADERS_TIMEOUT_MS = 66_000;
 const registry = new ProjectRegistry();
@@ -101,16 +124,29 @@ export function isAllowedHostHeader(
     hostHeader: string | undefined,
     configuredHost = HOST,
     configuredPort = PORT,
-    extraHostsRaw = process.env.KOKPIT_ALLOWED_HOSTS,
+    extraHostsOrTrusted: string | ReadonlySet<string> | undefined = process.env.KOKPIT_ALLOWED_HOSTS,
     extraOriginsRaw = process.env.KOKPIT_ALLOWED_ORIGINS,
 ): boolean {
     const normalized = (hostHeader || '').trim().toLowerCase();
+    if (extraHostsOrTrusted && typeof extraHostsOrTrusted !== 'string') {
+        if (isTrustedHost(hostHeader, { ...RUNTIME, trustedHosts: extraHostsOrTrusted })) return true;
+        if (RUNTIME.mode === 'cloud') return false;
+        const tunnelAllowed = new Set<string>();
+        for (const host of parseCsvList(process.env.KOKPIT_ALLOWED_HOSTS)) {
+            tunnelAllowed.add(host.toLowerCase());
+        }
+        for (const origin of parseCsvList(extraOriginsRaw)) {
+            const host = hostFromOrigin(origin);
+            if (host) tunnelAllowed.add(host);
+        }
+        return tunnelAllowed.has(normalized);
+    }
     const allowed = new Set([
         `${configuredHost.toLowerCase()}:${configuredPort}`,
         `127.0.0.1:${configuredPort}`,
         `localhost:${configuredPort}`,
     ]);
-    for (const host of parseCsvList(extraHostsRaw)) {
+    for (const host of parseCsvList(extraHostsOrTrusted)) {
         allowed.add(host.toLowerCase());
     }
     for (const origin of parseCsvList(extraOriginsRaw)) {
@@ -170,6 +206,147 @@ export function remapRouteProjectId(pathname: string): string | null {
     }
 }
 
+const EXPLAIN_KINDS: readonly ExplanationSubjectKind[] = ['violation', 'sync', 'conflict', 'coverage', 'plan-slice', 'delta-item'];
+
+/**
+ * Dilim 5.2: `/api/projects/:id/explain` sorgu çözümleyicisi — saf ve
+ * testlenebilir (remapRouteProjectId deseni). Geçerli kind + zorunlu id
+ * (delta-item için ek phase+item) dışındaki her isteği reddeder.
+ */
+export function explainRouteQuery(url: URL): { kind: ExplanationSubjectKind; id: string; phase: string | null; item: string | null } | null {
+    const kind = url.searchParams.get('kind');
+    if (!kind || !EXPLAIN_KINDS.includes(kind as ExplanationSubjectKind)) return null;
+    const id = (url.searchParams.get('id') ?? '').trim();
+    if (!id && kind !== 'coverage') return null;
+    const phase = url.searchParams.get('phase');
+    const item = url.searchParams.get('item');
+    if (kind === 'delta-item' && (!phase || !item)) return null;
+    return { kind: kind as ExplanationSubjectKind, id, phase, item };
+}
+
+/**
+ * Plan bölümündeki ilk "Kabul" satırını sade metin olarak çıkarır. Markdown
+ * süsü atılır; kabul cümlesi yoksa null döner — uydurulmaz (DESIGN D2#3).
+ */
+export function sliceAcceptanceText(planMarkdown: string, heading: string): string | null {
+    const lines = planMarkdown.split(/\r?\n/);
+    const headingIndex = lines.findIndex((line) => /^#{1,6}\s+/.test(line) && (line.replace(/^#{1,6}\s+/, '').trim() === heading.trim()));
+    if (headingIndex < 0) return null;
+    const headingLevel = (/^#{1,6}\s/.exec(lines[headingIndex] ?? '')?.[0] ?? '# ').length - 1;
+    for (let index = headingIndex + 1; index < lines.length; index += 1) {
+        const line = lines[index] ?? '';
+        const nextHeading = /^#{1,6}\s+/.exec(line);
+        if (nextHeading && (nextHeading[0]?.length ?? 1) - 1 <= headingLevel) break;
+        // Yalnız gerçek "Kabul:" etiket satırı kabul metnidir; "kabul" sözcüğünü
+        // içeren checkbox maddeleri (ör. "- [ ] **Kabul:** ...") kabul DEĞİLDİR.
+        const label = /^\s*(?:-\s*)?(?:\*\*)?\s*Kabul\s*:\s*(?:\*\*)?\s*(.*)$/i.exec(line);
+        if (!label) continue;
+        const parts = [label[1] ?? ''];
+        for (let cursor = index + 1; cursor < lines.length; cursor += 1) {
+            const continuation = lines[cursor] ?? '';
+            if (!/^\s{2,}\S/.test(continuation) || /^\s*-\s/.test(continuation)) break;
+            parts.push(continuation.trim());
+        }
+        const text = parts.join(' ').replace(/\*\*/g, '').trim();
+        if (!text) continue;
+        return text.length > 600 ? `${text.slice(0, 597)}…` : text;
+    }
+    return null;
+}
+
+export interface ExplainBuildDeps {
+    report?: ComplianceReport;
+    delta?: DeltaResult;
+    provider?: ReturnType<typeof createExplainAiProvider>;
+    now?: () => Date;
+}
+
+/**
+ * Dilim 5.2 açıklama projection'ı: ComplianceReport / DeltaResult / plan
+ * grupları gibi ölçülmüş gerçekleri tüketir, ExplanationEnvelope v1 üretir
+ * ve varsa yapılandırılmış AI sağlayıcısının önerisini ayrı katman olarak
+ * birleştirir (hatada deterministik zarf korunur). Ölçülen girdiler asla
+ * değiştirilmez; zarf hiçbir ciddiyeti/durumu/sayacı alterne edemez.
+ */
+export async function buildProjectExplain(
+    project: ProjectRecord,
+    query: { kind: ExplanationSubjectKind; id: string; phase: string | null; item: string | null },
+    deps: ExplainBuildDeps = {},
+): Promise<ExplanationEnvelope> {
+    const sourceRevision = project.index.revision ?? project.index.commit ?? project.index.indexedAt ?? 'unindexed';
+    const envelope = await buildDeterministicExplain(project, query, deps, sourceRevision);
+    const provider = deps.provider !== undefined ? deps.provider : createExplainAiProvider(process.env);
+    if (!provider) return envelope;
+    const generatedAt = (deps.now ?? (() => new Date()))().toISOString();
+    const meta: AiMergeMeta = { provider: provider.id, model: provider.model, sourceRevision: envelope.sourceRevision, generatedAt };
+    try {
+        const proposal = await provider.generate({
+            projectId: envelope.projectId,
+            sourceRevision: envelope.sourceRevision,
+            subjectKind: envelope.subjectKind,
+            subjectId: envelope.subjectId,
+            measured: envelope,
+        });
+        return mergeAiExplanation(envelope, proposal, meta);
+    } catch {
+        // Sağlayıcı hatası deterministik açıklamayı bozmaz; teknik hata
+        // kullanıcı kanıtı gibi taşınmaz (DESIGN D8.4).
+        return explainAiFallback(new Error('explain-ai-provider-failed'), envelope);
+    }
+}
+
+async function buildDeterministicExplain(
+    project: ProjectRecord,
+    query: { kind: ExplanationSubjectKind; id: string; phase: string | null; item: string | null },
+    deps: ExplainBuildDeps,
+    sourceRevision: string,
+): Promise<ExplanationEnvelope> {
+    if (query.kind === 'delta-item') {
+        const delta = deps.delta ?? await buildProjectDelta(project, query.phase as string, query.item as string);
+        return buildDeltaEnvelope(delta, { projectId: project.id, sourceRevision: delta.baseRevision.revision ?? sourceRevision });
+    }
+    if (query.kind === 'plan-slice') {
+        const match = /^Dilim-([0-9]+(?:\.[0-9]+)?)$/.exec(query.id);
+        const heading = project.index.groups.find((group) => {
+            // Kimlik "Dilim-5.2" biçimindeyse başlık metniyle eşle; değilse doğrudan başlık ara.
+            // Sürüm öneki kısmi eşleşemez: "Dilim-5" isteği "Dilim 5.2" başlığıyla eşleşmez.
+            if (!match?.[1]) return group.heading === query.id;
+            return new RegExp(`^Dilim\\s+${match[1].replace('.', '\\.')}(?![0-9.])`).test(group.heading);
+        });
+        if (!heading) throw new HttpError(404, `Plan slice not found: ${query.id}`);
+        const counts = { done: 0, partial: 0, open: 0, blocked: 0 };
+        for (const item of heading.items) {
+            if (item.status === 'done') counts.done += 1;
+            else if (item.status === 'partial') counts.partial += 1;
+            else counts.open += 1;
+        }
+        const acceptance = sliceAcceptanceText(project.index.planMarkdown, heading.heading);
+        return buildSliceEnvelope({
+            projectId: project.id,
+            sourceRevision,
+            phaseId: query.id,
+            heading: heading.heading,
+            counts,
+            acceptanceText: acceptance ? { tr: acceptance, en: acceptance } : undefined,
+        });
+    }
+    const report = deps.report ?? applyClosures(await buildCompliance(project), complianceClosures.list(project.id));
+    if (query.kind === 'coverage') return buildCoverageEnvelope(report);
+    if (query.kind === 'violation') {
+        const violation: Violation | undefined = report.violations.find((candidate) => candidate.id === query.id);
+        if (!violation) throw new HttpError(404, `Violation not found: ${query.id}`);
+        return buildViolationEnvelope(report, violation);
+    }
+    if (query.kind === 'sync') {
+        const entry = report.sync.find((candidate) => candidate.sliceId === query.id);
+        if (!entry) throw new HttpError(404, `Sync record not found: ${query.id}`);
+        return buildSyncEnvelope(report, entry);
+    }
+    const conflict = report.conflicts.find((candidate) => candidate.id === query.id);
+    if (!conflict) throw new HttpError(404, `Conflict not found: ${query.id}`);
+    return buildConflictEnvelope(report, conflict);
+}
+
 function json(response: ServerResponse, status: number, payload: unknown): void {
     response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     response.end(JSON.stringify(payload));
@@ -189,14 +366,22 @@ async function body<T>(request: IncomingMessage): Promise<T> {
 }
 
 function assertSameOrigin(request: IncomingMessage): void {
-    if (!isAllowedOrigin(request.headers.origin)) {
+    if (RUNTIME.mode === 'cloud') {
+        if (!isTrustedMutationOrigin(request.headers.origin, RUNTIME)) {
+            throw new HttpError(403, 'Cross-origin mutations are not allowed.');
+        }
+        return;
+    }
+    if (!isTrustedMutationOrigin(request.headers.origin, RUNTIME) && !isAllowedOrigin(request.headers.origin)) {
         throw new HttpError(403, 'Cross-origin mutations are not allowed.');
     }
 }
 
 function findProject(id: string): ProjectRecord {
     const project = registry.read().projects.find((candidate) => candidate.id === id);
-    if (!project) throw new HttpError(404, `Project not found: ${id}`);
+    if (!project || (RUNTIME.mode === 'cloud' && project.source.type === 'local')) {
+        throw new HttpError(404, `Project not found: ${id}`);
+    }
     return project;
 }
 
@@ -223,11 +408,22 @@ function receiptBaseRevision(project: ProjectRecord): BaseRevision {
     return { kind, revision, commit: project.index.commit, branch: project.index.branch };
 }
 
+export function visibleRegistry(current: RegistryFile, mode = RUNTIME.mode): RegistryFile {
+    if (mode !== 'cloud') return current;
+    const projects = current.projects.filter((project) => project.source.type === 'github');
+    const activeProjectId = projects.some((project) => project.id === current.activeProjectId)
+        ? current.activeProjectId
+        : projects[0]?.id ?? null;
+    return { ...current, activeProjectId, projects };
+}
+
 async function registryWithLiveFreshness() {
-    const current = registry.read();
+    const current = visibleRegistry(registry.read());
     return {
         ...current,
-        projects: await Promise.all(current.projects.map(refreshProjectFreshness)),
+        projects: await Promise.all(current.projects.map((project) => (
+            project.source.type === 'local' ? refreshProjectFreshness(project) : project
+        ))),
     };
 }
 
@@ -321,9 +517,12 @@ async function reindex(project: ProjectRecord, snapshot = true): Promise<Project
 async function api(request: IncomingMessage, response: ServerResponse, url: URL): Promise<boolean> {
     if (!url.pathname.startsWith('/api/')) return false;
     if (request.method !== 'GET' && request.method !== 'HEAD') assertSameOrigin(request);
+    if (RUNTIME.mode === 'cloud' && isCloudLocalRoute(url.pathname, request.method)) {
+        throw new HttpError(403, 'Local repository paths are disabled in cloud mode.');
+    }
 
     if (request.method === 'GET' && url.pathname === '/api/health') {
-        json(response, 200, { ok: true, persistence: registry.filePath, github: githubAuthConfiguration() });
+        json(response, 200, { ok: true, mode: RUNTIME.mode, github: githubAuthConfiguration() });
         return true;
     }
     if (request.method === 'GET' && url.pathname === '/api/projects') {
@@ -383,16 +582,6 @@ async function api(request: IncomingMessage, response: ServerResponse, url: URL)
     if (request.method === 'GET' && workspaceMatch?.[1]) {
         const project = await refreshProjectFreshness(findProject(decodeURIComponent(workspaceMatch[1])));
         json(response, 200, await buildWorkspaceSummary(project));
-        return true;
-    }
-    const explainMatch = /^\/api\/projects\/([^/]+)\/explain$/.exec(url.pathname);
-    if (request.method === 'GET' && explainMatch?.[1]) {
-        const project = await refreshProjectFreshness(findProject(decodeURIComponent(explainMatch[1])));
-        const requestedPath = url.searchParams.get('path');
-        if (!requestedPath) throw new HttpError(400, 'path query parameter is required.');
-        const card = await explainSingleProjectFile(project, requestedPath);
-        if (!card) throw new HttpError(404, `File not accessible: ${requestedPath}`);
-        json(response, 200, card);
         return true;
     }
     const planMatch = /^\/api\/projects\/([^/]+)\/plan$/.exec(url.pathname);
@@ -469,6 +658,26 @@ async function api(request: IncomingMessage, response: ServerResponse, url: URL)
         json(response, 200, { report: applyClosures(report, complianceClosures.list(project.id)) });
         return true;
     }
+    // Dilim 5.2 + Aşama 1B: açıklama katmanı. `?path=...` (kind yokken) Aşama 1B
+    // sade dil dosya kartını döndürür; `?kind=...` Dilim 5.2 ExplanationEnvelope
+    // sözleşmesini çalıştırır. İki yüzey birbirini bozmaz.
+    const explainMatch = /^\/api\/projects\/([^/]+)\/explain$/.exec(url.pathname);
+    if (request.method === 'GET' && explainMatch?.[1]) {
+        const projectId = decodeURIComponent(explainMatch[1]);
+        const requestedPath = url.searchParams.get('path');
+        if (requestedPath && !url.searchParams.has('kind')) {
+            const project = await refreshProjectFreshness(findProject(projectId));
+            const card = await explainSingleProjectFile(project, requestedPath);
+            if (!card) throw new HttpError(404, `File not accessible: ${requestedPath}`);
+            json(response, 200, card);
+            return true;
+        }
+        const project = findProject(projectId);
+        const query = explainRouteQuery(url);
+        if (!query) throw new HttpError(400, 'kind must be one of violation|sync|conflict|coverage|plan-slice|delta-item; id is required (phase and item for delta-item).');
+        json(response, 200, { envelope: await buildProjectExplain(project, query) });
+        return true;
+    }
     // Dilim 4: kanıta dayalı remap önerileri. Ölçüm canlı yerel çalışma
     // ağacında yapılır; bayat makbuz ve yerel checkout yokluğu HTTP hatası
     // DEĞİLDİR: 200 + measurement:'unmeasurable' + neden kodları döner;
@@ -496,13 +705,14 @@ async function api(request: IncomingMessage, response: ServerResponse, url: URL)
     }
     if (request.method === 'POST' && url.pathname === '/api/projects/github') {
         const project = await indexGithubProject(await body<GithubProjectInput>(request));
-        json(response, 201, registry.upsert(project, !registry.read().activeProjectId));
+        json(response, 201, visibleRegistry(registry.upsert(project, !visibleRegistry(registry.read()).activeProjectId)));
         return true;
     }
     if (request.method === 'PUT' && url.pathname === '/api/projects/active') {
         const input = await body<{ projectId?: string }>(request);
         if (!input.projectId) throw new HttpError(400, 'projectId is required.');
-        json(response, 200, registry.setActive(input.projectId));
+        findProject(input.projectId);
+        json(response, 200, visibleRegistry(registry.setActive(input.projectId)));
         return true;
     }
     const reindexMatch = /^\/api\/projects\/([^/]+)\/reindex$/.exec(url.pathname);
@@ -513,10 +723,11 @@ async function api(request: IncomingMessage, response: ServerResponse, url: URL)
     const deleteMatch = /^\/api\/projects\/([^/]+)$/.exec(url.pathname);
     if (request.method === 'DELETE' && deleteMatch?.[1]) {
         const projectId = decodeURIComponent(deleteMatch[1]);
+        findProject(projectId);
         const updated = registry.remove(projectId);
         deltaHistory.remove(projectId);
         complianceClosures.remove(projectId);
-        json(response, 200, updated);
+        json(response, 200, visibleRegistry(updated));
         return true;
     }
     throw new HttpError(404, 'API route not found.');
@@ -524,6 +735,9 @@ async function api(request: IncomingMessage, response: ServerResponse, url: URL)
 
 function serveStatic(request: IncomingMessage, response: ServerResponse, url: URL): void {
     const pathname = decodeURIComponent(url.pathname === '/' ? '/arayuz-onizleme.html' : url.pathname);
+    if (RUNTIME.mode === 'cloud' && !isCloudStaticPathAllowed(pathname)) {
+        throw new HttpError(404, 'Not found.');
+    }
     if (pathname === '/assets/map-flow.js' || pathname === '/assets/map-flow.css') {
         if (!uiAssets) throw new HttpError(503, 'UI assets are not ready.');
         const javascript = pathname.endsWith('.js');
@@ -547,6 +761,7 @@ function serveStatic(request: IncomingMessage, response: ServerResponse, url: UR
 }
 
 async function bootstrap(): Promise<void> {
+    if (RUNTIME.mode === 'cloud') return;
     if (registry.read().projects.length) return;
     const current = await indexLocalProject({ path: ROOT, planPath: 'PLAN.md', name: 'KokpitPro' });
     registry.upsert(current, true);
@@ -570,10 +785,14 @@ export async function startServer(): Promise<void> {
     const server = configureHttpTransport(createServer(async (request, response) => {
         try {
             const hostHeader = (request.headers.host || '').trim().toLowerCase();
-            if (!isAllowedHostHeader(hostHeader)) {
+            if (!isAllowedHostHeader(hostHeader, HOST, PORT, RUNTIME.trustedHosts)) {
                 throw new HttpError(403, 'Forbidden host.');
             }
             const url = new URL(request.url || '/', `http://${hostHeader}`);
+            if (url.pathname !== '/api/health' && !isRequestAuthorized(request.headers, RUNTIME)) {
+                response.setHeader('WWW-Authenticate', 'Basic realm="KokpitPro staging", charset="UTF-8"');
+                throw new HttpError(401, 'Authentication required.');
+            }
             if (await api(request, response, url)) return;
             if (request.method !== 'GET' && request.method !== 'HEAD') throw new HttpError(405, 'Method not allowed.');
             serveStatic(request, response, url);
@@ -601,7 +820,7 @@ export async function startServer(): Promise<void> {
     process.on('SIGTERM', shutdown);
     server.listen(PORT, HOST, () => {
         console.log(`KokpitPro ready: http://${HOST}:${PORT}/arayuz-onizleme.html`);
-        console.log(`Registry: ${registry.filePath}`);
+        if (RUNTIME.mode === 'local') console.log(`Registry: ${registry.filePath}`);
     });
 }
 

@@ -15,6 +15,7 @@ async function runBuild() {
 
     const mapFlowOut = resolve(assetsDir, 'map-flow.js');
     await build({
+        absWorkingDir: ROOT,
         entryPoints: [resolve(ROOT, 'kokpit', 'ui', 'map-flow.tsx')],
         bundle: true,
         format: 'iife',
@@ -31,8 +32,9 @@ async function runBuild() {
     const mapFlowCssOut = resolve(assetsDir, 'map-flow.css');
     copyFileSync(mapFlowCssSrc, mapFlowCssOut);
 
-    const serverOut = resolve(distDir, 'server.mjs');
+    const serverJsOut = resolve(distDir, 'server.js');
     await build({
+        absWorkingDir: ROOT,
         entryPoints: [resolve(ROOT, 'kokpit', 'server.ts')],
         bundle: true,
         format: 'esm',
@@ -41,10 +43,16 @@ async function runBuild() {
         packages: 'external',
         sourcemap: true,
         legalComments: 'none',
-        outfile: serverOut,
+        outfile: serverJsOut,
     });
 
-    for (const artifact of [serverOut, mapFlowOut, mapFlowCssOut]) {
+    // Keep .mjs alias alongside .js so both Docker/Railway (`dist/server.js`)
+    // and Windows one-click/Task Scheduler launchers (`dist/server.mjs`) work.
+    const serverMjsOut = resolve(distDir, 'server.mjs');
+    copyFileSync(serverJsOut, serverMjsOut);
+    copyFileSync(`${serverJsOut}.map`, `${serverMjsOut}.map`);
+
+    for (const artifact of [serverJsOut, serverMjsOut, mapFlowOut, mapFlowCssOut]) {
         const bytes = statSync(artifact).size;
         console.log(`built ${relative(ROOT, artifact)} (${bytes} bytes)`);
     }
