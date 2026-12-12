@@ -4,7 +4,9 @@
 // grafa çevirir. Dürüstlük kuralı: yerel kökü olmayan kaynak (GitHub içeriği
 // yerelde yoksa) "ölçülebilir" SAYILMAZ; tahmin üretilmez, neden bildirilir.
 
+import { performance } from 'node:perf_hooks';
 import type { PhaseGroup } from '../parser/schema';
+import { scanImportGraphForRevision } from '../importgraph/cache';
 import { scanImportGraph } from '../importgraph/scan';
 import { readLocalRevision, type LocalRevision } from '../projects/local';
 import {
@@ -28,6 +30,15 @@ export interface ProjectDiagramInput {
     groups: PhaseGroup[];
 }
 
+export interface DiagramTimingsMs {
+    revisionCheckMs: number;
+    importScanMs: number;
+    receiptBuildMs: number;
+    compileMs: number;
+    totalMs: number;
+    cacheHit: boolean;
+}
+
 export type ProjectDiagramResult =
     | {
         measurable: true;
@@ -35,6 +46,7 @@ export type ProjectDiagramResult =
         receipt: ReceiptDiagram;
         mermaid: string;
         fileLinkBase?: string;
+        timingsMs: DiagramTimingsMs;
     }
     | {
         measurable: false;
@@ -55,6 +67,7 @@ export function githubFileLinkBase(remoteUrl: string | undefined): string | unde
 }
 
 export async function buildProjectDiagram(input: ProjectDiagramInput): Promise<ProjectDiagramResult> {
+    const startedAt = performance.now();
     if (!input.sourceRoot) {
         return {
             measurable: false,
@@ -63,7 +76,9 @@ export async function buildProjectDiagram(input: ProjectDiagramInput): Promise<P
         };
     }
     let currentRevision: LocalRevision | undefined;
+    let revisionCheckMs = 0;
     if (input.verifyLocalRevision) {
+        const revStart = performance.now();
         try {
             currentRevision = await readLocalRevision(input.sourceRoot);
         } catch (error) {
@@ -73,6 +88,7 @@ export async function buildProjectDiagram(input: ProjectDiagramInput): Promise<P
                 reason: `revision-check-failed:${error instanceof Error ? error.message : String(error)}`,
             };
         }
+        revisionCheckMs = Math.round(performance.now() - revStart);
         const expectedKind = input.revisionKind ?? 'commit';
         const expectedRevision = input.revision ?? input.commit;
         if (
@@ -90,9 +106,28 @@ export async function buildProjectDiagram(input: ProjectDiagramInput): Promise<P
             };
         }
     }
+    const scanStart = performance.now();
     let scan;
+    let cacheHit = false;
     try {
-        scan = await scanImportGraph({ rootDir: input.sourceRoot });
+        if (input.verifyLocalRevision && currentRevision) {
+            const before = currentRevision;
+            const root = input.sourceRoot;
+            const cached = await scanImportGraphForRevision(
+                input.sourceRoot,
+                `${before.kind}:${before.revision}`,
+                scanImportGraph,
+                async () => {
+                    const after = await readLocalRevision(root);
+                    return after.revision === before.revision && after.branch === before.branch
+                        && after.commit === before.commit && after.kind === before.kind;
+                },
+            );
+            scan = cached.scan;
+            cacheHit = cached.cacheHit;
+        } else {
+            scan = await scanImportGraph({ rootDir: input.sourceRoot });
+        }
     } catch (error) {
         return {
             measurable: false,
@@ -100,7 +135,9 @@ export async function buildProjectDiagram(input: ProjectDiagramInput): Promise<P
             reason: error instanceof Error ? error.message : String(error),
         };
     }
+    const importScanMs = Math.round(performance.now() - scanStart);
 
+    const buildStart = performance.now();
     const receipt = buildReceiptDiagram({
         projectId: input.projectId,
         branch: input.branch,
@@ -111,13 +148,16 @@ export async function buildProjectDiagram(input: ProjectDiagramInput): Promise<P
         scan,
         groups: input.groups,
     });
+    const receiptBuildMs = Math.round(performance.now() - buildStart);
 
+    const compileStart = performance.now();
     const revisionKind = input.revisionKind ?? currentRevision?.kind ?? 'commit';
     const fileLinkBase = revisionKind === 'commit' ? githubFileLinkBase(input.remoteUrl) : undefined;
     const compiled = compileDiagramMermaid(
         receipt.graph,
         fileLinkBase ? { fileLinkBase, branch: input.commit } : {},
     );
+    const compileMs = Math.round(performance.now() - compileStart);
     if (!compiled.ok) {
         return {
             measurable: false,
@@ -126,5 +166,19 @@ export async function buildProjectDiagram(input: ProjectDiagramInput): Promise<P
         };
     }
 
-    return { measurable: true, projectId: input.projectId, receipt, mermaid: compiled.mermaid, fileLinkBase };
+    return {
+        measurable: true,
+        projectId: input.projectId,
+        receipt,
+        mermaid: compiled.mermaid,
+        fileLinkBase,
+        timingsMs: {
+            revisionCheckMs,
+            importScanMs,
+            receiptBuildMs,
+            compileMs,
+            totalMs: Math.round(performance.now() - startedAt),
+            cacheHit,
+        },
+    };
 }

@@ -50,6 +50,57 @@ npm run build
 npm run smoke:prod
 ```
 
+## Üretim Modu ve Windows Arka Plan Servisi (Dev Olmadan)
+
+### Tek Tıkla Başlatma (Windows)
+
+Repo kökündeki hazır başlatıcıları doğrudan çift tıklayarak kullanabilirsiniz:
+
+- **`KokpitPro.cmd`** — Sunucu kapalıysa üretim derlemesini arka planda başlatır (terminal penceresi açık kalmaz) ve tarayıcıda doğrudan KokpitPro'yu açar; zaten açıksa anında tarayıcıyı açar.
+- **`KokpitPro-Durdur.cmd`** — Arka planda çalışan KokpitPro sunucusunu temiz biçimde durdurur.
+- Masaüstüne tek tık kısayol eklemek için: `npm run shortcut:desktop`
+
+### Manuel Üretim Çalıştırma
+
+`tsx watch` olmadan derlenmiş üretim sürümünü doğrudan Node.js ile çalıştırmak için:
+
+```powershell
+npm run build
+npm run start:prod
+```
+
+Bu komut `dist/server.js`, `dist/server.mjs`, `dist/assets/map-flow.js` ve `dist/assets/map-flow.css`
+dosyalarını üretir ve doğrudan Node.js ile çalıştırır.
+
+### Windows Görev Zamanlayıcı ile Arka Plan Servisi
+
+Oturum açılışında otomatik başlayan ve arka planda çalışan Windows servisi için:
+
+```powershell
+npm run service:install   # derler, KokpitProServer görevini kurar ve başlatır
+npm run service:status    # görev, Node PID ve /api/health durumunu gösterir
+npm run service:restart   # kodu yeniden derledikten sonra servisi yeniler
+npm run service:stop      # arka plan sunucusunu durdurur
+npm run service:uninstall # görevi kaldırır
+```
+
+Servis çıktıları ve PID dosyası `.kokpit/logs/` altında tutulur ve `.env` dosyasındaki
+değişkenleri otomatik yükler.
+
+### Ücretsiz Uzaktan Erişim (Tailscale / Cloudflare Tunnel)
+
+Yerel sunucuyu dışarıdan HTTPS üzerinden açmak için tünel adresini `.env` içine
+ekleyip servisi yeniden başlatın (`npm run service:restart`):
+
+```dotenv
+KOKPIT_ALLOWED_ORIGINS=https://kokpit.ornek-alan.ts.net
+```
+
+Ardından tüneli başlatın:
+
+- **Tailscale:** `tailscale serve --bg http://127.0.0.1:4173`
+- **Cloudflare Tunnel:** `cloudflared tunnel --url http://127.0.0.1:4173`
+
 ## Özel inceleme yayını
 
 İlk bulut hedefi **Railway üzerinde tek Node servisi**dir; frontend ve backend

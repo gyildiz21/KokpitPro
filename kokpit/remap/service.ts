@@ -13,7 +13,8 @@
 import { existsSync, realpathSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { buildReceiptDiagram, isTestPath } from '../diagram/receipt-adapter';
-import { scanImportGraph, type ImportScanResult } from '../importgraph/scan';
+import { scanImportGraphForRevision } from '../importgraph/cache';
+import type { ImportScanResult } from '../importgraph/scan';
 import { readLocalRevision, type LocalRevision } from '../projects/local';
 import type { ProjectRecord } from '../projects/schema';
 import { analyzeRemap } from './analyze';
@@ -112,10 +113,11 @@ export async function buildRemapReport(
     }
     let scan: ImportScanResult;
     try {
-        scan = await scanImportGraph({ rootDir: root });
+        ({ scan } = await scanImportGraphForRevision(root, `${current.kind}:${current.revision}`,
+            undefined, async () => matchesRecordedRevision(await readLocalRevision(root), projectRecord)));
     } catch (error) {
         return unmeasurableReport(projectRecord.id, sourceRevision, generatedAt, [
-            { code: 'scan-failed', message: `Import graph scan failed: ${error instanceof Error ? error.message : String(error)}` },
+            { code: error instanceof Error && error.message === 'stale-receipt' ? 'stale-receipt' : 'scan-failed', message: `Import graph scan failed: ${error instanceof Error ? error.message : String(error)}` },
         ]);
     }
     // Render seçimi tek doğruluk kaynağı: kanonik makbuz grafiğinin düğümleri.

@@ -1,7 +1,9 @@
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import { extname, relative, resolve, sep } from 'node:path';
+import { basename, dirname, extname, relative, resolve, sep, posix, win32 } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildPortfolioBrief, buildProjectBrief, readProjectSourceDocument } from './brief/service';
+import { buildWorkspaceSummary, explainSingleProjectFile, readAllowedWorkspaceSource } from './workspace/service';
 import { buildProjectDiagram } from './diagram/diagram-service';
 import { computeDelta } from './delta/compute';
 import { DeltaHistoryStore } from './delta/history';
@@ -36,7 +38,7 @@ import {
     isTrustedMutationOrigin,
     resolveRuntimeConfig,
 } from './runtime/config';
-import { buildUiAssets, type UiAssets } from './ui/assets';
+import { resolveUiAssets, type UiAssets } from './ui/assets';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const RUNTIME = resolveRuntimeConfig();
@@ -86,26 +88,92 @@ export function isStaticPathBlocked(pathname: string): boolean {
         || pathname.startsWith('/.git')
         || pathname.startsWith('/.kokpit')
         || pathname.startsWith('/node_modules')
+        || pathname === '/dist'
+        || pathname.startsWith('/dist/')
         || pathname === '/gitdiagram'
         || pathname.startsWith('/gitdiagram/')
         || envSegment;
+}
+
+function parseCsvList(raw: string | undefined): string[] {
+    if (!raw) return [];
+    return raw.split(',').map((entry) => entry.trim()).filter(Boolean);
+}
+
+function normalizeOrigin(raw: string): string | null {
+    try {
+        const parsed = new URL(raw.trim());
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+        return parsed.origin.toLowerCase();
+    } catch {
+        return null;
+    }
+}
+
+function hostFromOrigin(raw: string): string | null {
+    try {
+        const parsed = new URL(raw.trim());
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+        return parsed.host.toLowerCase();
+    } catch {
+        return null;
+    }
 }
 
 export function isAllowedHostHeader(
     hostHeader: string | undefined,
     configuredHost = HOST,
     configuredPort = PORT,
-    trustedHosts?: ReadonlySet<string>,
+    extraHostsOrTrusted: string | ReadonlySet<string> | undefined = process.env.KOKPIT_ALLOWED_HOSTS,
+    extraOriginsRaw = process.env.KOKPIT_ALLOWED_ORIGINS,
 ): boolean {
-    if (trustedHosts) {
-        return isTrustedHost(hostHeader, { ...RUNTIME, trustedHosts });
-    }
     const normalized = (hostHeader || '').trim().toLowerCase();
+    if (extraHostsOrTrusted && typeof extraHostsOrTrusted !== 'string') {
+        if (isTrustedHost(hostHeader, { ...RUNTIME, trustedHosts: extraHostsOrTrusted })) return true;
+        if (RUNTIME.mode === 'cloud') return false;
+        const tunnelAllowed = new Set<string>();
+        for (const host of parseCsvList(process.env.KOKPIT_ALLOWED_HOSTS)) {
+            tunnelAllowed.add(host.toLowerCase());
+        }
+        for (const origin of parseCsvList(extraOriginsRaw)) {
+            const host = hostFromOrigin(origin);
+            if (host) tunnelAllowed.add(host);
+        }
+        return tunnelAllowed.has(normalized);
+    }
     const allowed = new Set([
         `${configuredHost.toLowerCase()}:${configuredPort}`,
         `127.0.0.1:${configuredPort}`,
         `localhost:${configuredPort}`,
     ]);
+    for (const host of parseCsvList(extraHostsOrTrusted)) {
+        allowed.add(host.toLowerCase());
+    }
+    for (const origin of parseCsvList(extraOriginsRaw)) {
+        const host = hostFromOrigin(origin);
+        if (host) allowed.add(host);
+    }
+    return allowed.has(normalized);
+}
+
+export function isAllowedOrigin(
+    originHeader: string | undefined,
+    configuredHost = HOST,
+    configuredPort = PORT,
+    extraOriginsRaw = process.env.KOKPIT_ALLOWED_ORIGINS,
+): boolean {
+    if (!originHeader) return true;
+    const normalized = normalizeOrigin(originHeader);
+    if (!normalized) return false;
+    const allowed = new Set([
+        `http://${configuredHost.toLowerCase()}:${configuredPort}`,
+        `http://127.0.0.1:${configuredPort}`,
+        `http://localhost:${configuredPort}`,
+    ]);
+    for (const origin of parseCsvList(extraOriginsRaw)) {
+        const candidate = normalizeOrigin(origin);
+        if (candidate) allowed.add(candidate);
+    }
     return allowed.has(normalized);
 }
 
@@ -298,7 +366,13 @@ async function body<T>(request: IncomingMessage): Promise<T> {
 }
 
 function assertSameOrigin(request: IncomingMessage): void {
-    if (!isTrustedMutationOrigin(request.headers.origin, RUNTIME)) {
+    if (RUNTIME.mode === 'cloud') {
+        if (!isTrustedMutationOrigin(request.headers.origin, RUNTIME)) {
+            throw new HttpError(403, 'Cross-origin mutations are not allowed.');
+        }
+        return;
+    }
+    if (!isTrustedMutationOrigin(request.headers.origin, RUNTIME) && !isAllowedOrigin(request.headers.origin)) {
         throw new HttpError(403, 'Cross-origin mutations are not allowed.');
     }
 }
@@ -425,13 +499,13 @@ async function buildProjectDelta(project: ProjectRecord, phaseHeading: string, i
     });
 }
 
-async function reindex(project: ProjectRecord): Promise<ProjectRecord> {
+async function reindex(project: ProjectRecord, snapshot = true): Promise<ProjectRecord> {
     try {
         const updated = project.source.type === 'local'
             ? await indexLocalProject({ path: project.source.root, planPath: project.index.planPath, name: project.name }, project)
             : await indexGithubProject({ repository: `${project.source.owner}/${project.source.repo}`, branch: project.branch, planPath: project.index.planPath, name: project.name }, project);
         registry.upsert(updated);
-        await recordDiagramSnapshot(updated);
+        if (snapshot) await recordDiagramSnapshot(updated);
         return updated;
     } catch (error) {
         const stale = { ...project, connectionState: 'stale' as const, updatedAt: new Date().toISOString(), lastError: error instanceof Error ? error.message : String(error) };
@@ -453,6 +527,61 @@ async function api(request: IncomingMessage, response: ServerResponse, url: URL)
     }
     if (request.method === 'GET' && url.pathname === '/api/projects') {
         json(response, 200, await registryWithLiveFreshness());
+        return true;
+    }
+    if (request.method === 'GET' && url.pathname === '/api/portfolio/brief') {
+        const fresh = await registryWithLiveFreshness();
+        json(response, 200, await buildPortfolioBrief(fresh.projects));
+        return true;
+    }
+    if (request.method === 'POST' && url.pathname === '/api/portfolio/refresh') {
+        const input = await body<{ projectIds?: string[] }>(request);
+        const requested = Array.isArray(input.projectIds)
+            ? new Set(input.projectIds)
+            : null;
+        const fresh = await registryWithLiveFreshness();
+        const refreshedIds: string[] = [];
+        const errors: Array<{ projectId: string; error: string }> = [];
+        for (const project of fresh.projects) {
+            if (requested && !requested.has(project.id)) continue;
+            if (project.source.type === 'local' && project.connectionState === 'ready') continue;
+            try {
+                // Portfolio refresh must not start a full dependency scan.
+                await reindex(project, false);
+                refreshedIds.push(project.id);
+            } catch (error) {
+                errors.push({
+                    projectId: project.id,
+                    error: error instanceof Error ? error.message : String(error),
+                });
+            }
+        }
+        const updated = await registryWithLiveFreshness();
+        const brief = await buildPortfolioBrief(updated.projects);
+        json(response, 200, { ...brief, refreshedIds, errors });
+        return true;
+    }
+    const briefMatch = /^\/api\/projects\/([^/]+)\/brief$/.exec(url.pathname);
+    if (request.method === 'GET' && briefMatch?.[1]) {
+        const project = await refreshProjectFreshness(findProject(decodeURIComponent(briefMatch[1])));
+        json(response, 200, await buildProjectBrief(project));
+        return true;
+    }
+    const sourceMatch = /^\/api\/projects\/([^/]+)\/source$/.exec(url.pathname);
+    if (request.method === 'GET' && sourceMatch?.[1]) {
+        const project = findProject(decodeURIComponent(sourceMatch[1]));
+        const requestedPath = url.searchParams.get('path');
+        if (!requestedPath) throw new HttpError(400, 'path query parameter is required.');
+        const doc = readProjectSourceDocument(project, requestedPath)
+            ?? await readAllowedWorkspaceSource(project, requestedPath);
+        if (!doc) throw new HttpError(404, `Source document not accessible: ${requestedPath}`);
+        json(response, 200, doc);
+        return true;
+    }
+    const workspaceMatch = /^\/api\/projects\/([^/]+)\/workspace$/.exec(url.pathname);
+    if (request.method === 'GET' && workspaceMatch?.[1]) {
+        const project = await refreshProjectFreshness(findProject(decodeURIComponent(workspaceMatch[1])));
+        json(response, 200, await buildWorkspaceSummary(project));
         return true;
     }
     const planMatch = /^\/api\/projects\/([^/]+)\/plan$/.exec(url.pathname);
@@ -529,13 +658,21 @@ async function api(request: IncomingMessage, response: ServerResponse, url: URL)
         json(response, 200, { report: applyClosures(report, complianceClosures.list(project.id)) });
         return true;
     }
-    // Dilim 5.2: açıklama katmanı. ComplianceReport / Delta / plan grupları gibi
-    // ölçülmüş gerçekleri tüketen ayrı projection'dır; ölçüm sözleşmelerini
-    // değiştirmez. AI yapılandırılmışsa (opt-in) öneri ayrı katman olarak
-    // birleştirilir; sağlayıcı hatasında deterministik zarf korunur.
+    // Dilim 5.2 + Aşama 1B: açıklama katmanı. `?path=...` (kind yokken) Aşama 1B
+    // sade dil dosya kartını döndürür; `?kind=...` Dilim 5.2 ExplanationEnvelope
+    // sözleşmesini çalıştırır. İki yüzey birbirini bozmaz.
     const explainMatch = /^\/api\/projects\/([^/]+)\/explain$/.exec(url.pathname);
     if (request.method === 'GET' && explainMatch?.[1]) {
-        const project = findProject(decodeURIComponent(explainMatch[1]));
+        const projectId = decodeURIComponent(explainMatch[1]);
+        const requestedPath = url.searchParams.get('path');
+        if (requestedPath && !url.searchParams.has('kind')) {
+            const project = await refreshProjectFreshness(findProject(projectId));
+            const card = await explainSingleProjectFile(project, requestedPath);
+            if (!card) throw new HttpError(404, `File not accessible: ${requestedPath}`);
+            json(response, 200, card);
+            return true;
+        }
+        const project = findProject(projectId);
         const query = explainRouteQuery(url);
         if (!query) throw new HttpError(400, 'kind must be one of violation|sync|conflict|coverage|plan-slice|delta-item; id is required (phase and item for delta-item).');
         json(response, 200, { envelope: await buildProjectExplain(project, query) });
@@ -631,8 +768,18 @@ async function bootstrap(): Promise<void> {
     await recordDiagramSnapshot(current);
 }
 
+export function isDirectEntry(argv1: string | undefined, moduleUrl: string, platform = process.platform): boolean {
+    if (!argv1) return false;
+    const windows = platform === 'win32';
+    const paths = windows ? win32 : posix;
+    const entry = paths.resolve(argv1);
+    const current = paths.normalize(fileURLToPath(moduleUrl, { windows }));
+    return windows ? entry.toLowerCase() === current.toLowerCase() : entry === current;
+}
+
 export async function startServer(): Promise<void> {
-    uiAssets = await buildUiAssets(ROOT);
+    const preferPrebuilt = basename(dirname(fileURLToPath(import.meta.url))).toLowerCase() === 'dist';
+    uiAssets = await resolveUiAssets(ROOT, { preferPrebuilt });
     await bootstrap();
     // K1: Host header doğrulaması — DNS-rebinding'e karşı (auditi §1.5).
     const server = configureHttpTransport(createServer(async (request, response) => {
@@ -661,12 +808,22 @@ export async function startServer(): Promise<void> {
             });
         }
     }));
+    let shuttingDown = false;
+    const shutdown = () => {
+        if (shuttingDown) return;
+        shuttingDown = true;
+        server.close(() => { process.exit(0); });
+        server.closeIdleConnections?.();
+        setTimeout(() => process.exit(0), 5_000).unref();
+    };
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
     server.listen(PORT, HOST, () => {
         console.log(`KokpitPro ready: http://${HOST}:${PORT}/arayuz-onizleme.html`);
         if (RUNTIME.mode === 'local') console.log(`Registry: ${registry.filePath}`);
     });
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isDirectEntry(process.argv[1], import.meta.url)) {
     startServer().catch((error) => { console.error(error); process.exitCode = 1; });
 }

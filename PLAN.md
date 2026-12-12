@@ -663,6 +663,28 @@ KAPANMIŞ sayılmaz (koşum disiplini).
   kayıt yeniden deploy sonrası korunur. Kamuya açık çok-kullanıcılı üretim bu
   dilimin kapsamı değildir.
 
+## Aşama 1A · Yönetim özeti ve harita önbelleği
+
+- [x] 2026-12-12 · Portföy açılışı ve seçili belgelerin yenilenmesi harita taramasından ayrıldı.
+  Durum tablosundaki açık kabul satırı, tarihli kayıtlardaki açık iş sırası ve kaynak erişimi
+  için regresyon testleri eklendi. Tarama sırasında revizyon değişirse sonuç önbelleğe girmez;
+  eşzamanlı soğuk taramalar tek uçuşta (singleflight) birleştirilir.
+  Kanıtlar `kokpit/brief/__tests__/brief.test.ts`, `kokpit/importgraph/__tests__/cache.test.ts`
+  ve `e2e/stage-1a-portfolio.spec.ts`. Yerel belge bilgisi test veya yayın kabulü sayılmaz.
+
+## Aşama 1B · Çalışma alanı görev özeti ve anlaşılır dosya kartları
+
+- [x] 2026-12-12 · Çalışma alanına `Görev özeti` sekmesi, deterministik sade dil dosya
+  açıklayıcısı (`/api/projects/:id/workspace`, `/api/projects/:id/explain`), salt-okunur
+  `.agents/dosya-sahipligi.md` okuyucusu ve anında ekran geçişli yükleme durumu eklendi.
+  Üretim derlemesi (`scripts/build.mjs`) ve tek tık Windows başlatıcıları (`KokpitPro.cmd`,
+  `KokpitPro-Durdur.cmd`, `scripts/windows/`) hazırlandı.
+  Kanıtlar `kokpit/workspace/__tests__/workspace.test.ts`, `kokpit/ui-preview.test.ts` ve
+  `kokpit/server.test.ts`. Canlı ajan koordinasyonu ve görev kilidi Aşama 2 kapsamındadır.
+- [x] 2026-12-13 · Windows ve Linux giriş yolları, başlatıcının süreç kimliği,
+  sahiplik tablosunun dosya sütunu ve güncelliğini kaybetmiş kaynak kartları için
+  regresyon kontrolleri eklendi. Örnek sahiplik satırları görev olarak gösterilmez.
+
 ## Sabit kurallar (bu projede de geçerli)
 
 1. Sahte kapı yok: capability yoksa yüzey çizilmez.

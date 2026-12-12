@@ -646,10 +646,14 @@ D5 Dağıtım Yolu   ● 2026-08-24 Adopt (+1)  "yerel-önce"
 CORPUS_FROM_YEAR  ● 2026-08-22 Hold (-1)   "kod zaten açık"
 ```
 
-- Çelişki tespiti: eski otorite aynı konuyu açıkça sınırlıyor, daha yeni karar
-  genişletme yönü taşıyor ve en az iki konu terimi kesişiyorsa `candidate`
-  üretilir. Bu bir **insan incelemesi adayıdır**; onay olmadan açık çelişki ya
-  da çözülmüş karar sayılmaz.
+- Çelişki tespiti: eski otorite aynı konuyu cümle/madde düzeyinde açıkça
+  sınırlıyor, daha yeni karar genişletme veya ters yön taşıyor ve en az iki
+  **ayırt edici** konu terimi kesişiyorsa `candidate` üretilir. Tarih/yıl,
+  durum sözcüğü ve `açık`, `adı`, `backend` benzeri genel tokenlar tek başına
+  konu kanıtı değildir; ilgisiz karar akışları yalnız kelime kesişimiyle
+  eşleştirilmez. Bu bir **insan incelemesi adayıdır**; onay olmadan açık
+  çelişki ya da çözülmüş karar sayılmaz. AI yorumu aday üretemez veya
+  doğrulayamaz.
 - Yön-değişimi doğrulaması: yeni karar geldiğinde etkilenen belgelerin
   güncellenip güncellenmediği Akış B ile çaprazlanır.
 

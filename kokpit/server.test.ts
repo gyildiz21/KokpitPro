@@ -1,16 +1,29 @@
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ComplianceReport } from './check/schema';
 import { createExplainAiProvider, ExplanationEnvelope } from './explain';
 import { GithubVerificationError } from './projects/github';
-import type { ProjectRecord } from './projects/schema';
-import { buildProjectExplain, configureHttpTransport, explainRouteQuery, githubVerificationHttpStatus, isAllowedHostHeader, isStaticPathBlocked, remapRouteProjectId, sliceAcceptanceText, visibleRegistry } from './server';
-import type { RegistryFile } from './projects/schema';
+import type { ProjectRecord, RegistryFile } from './projects/schema';
+import {
+    buildProjectExplain,
+    configureHttpTransport,
+    explainRouteQuery,
+    githubVerificationHttpStatus,
+    isAllowedHostHeader,
+    isAllowedOrigin,
+    isDirectEntry,
+    isStaticPathBlocked,
+    remapRouteProjectId,
+    sliceAcceptanceText,
+    visibleRegistry,
+} from './server';
+import { loadPrebuiltUiAssets, resolveUiAssets } from './ui/assets';
 
 describe('local server security boundaries', () => {
-    it('blocks secret, registry, dependency, and reference-engine paths', () => {
+    it('blocks secret, registry, dependency, dist, and reference-engine paths', () => {
         for (const path of [
             '/.env',
             '/.env.local',
@@ -18,6 +31,8 @@ describe('local server security boundaries', () => {
             '/.git/config',
             '/.kokpit/data/projects.json',
             '/node_modules/zod/index.js',
+            '/dist',
+            '/dist/server.mjs',
             '/gitdiagram',
             '/gitdiagram/.env',
         ]) {
@@ -27,13 +42,59 @@ describe('local server security boundaries', () => {
         expect(isStaticPathBlocked('/docs/environment.md')).toBe(false);
     });
 
-    it('accepts only the configured local host aliases and exact port', () => {
+    it('accepts only the configured local host aliases and exact port unless opted in', () => {
         expect(isAllowedHostHeader('127.0.0.1:4173')).toBe(true);
         expect(isAllowedHostHeader('LOCALHOST:4173')).toBe(true);
         expect(isAllowedHostHeader('0.0.0.0:4173', '0.0.0.0', 4173)).toBe(true);
         expect(isAllowedHostHeader('attacker.example:4173')).toBe(false);
         expect(isAllowedHostHeader('localhost:4174')).toBe(false);
         expect(isAllowedHostHeader(undefined)).toBe(false);
+        expect(isAllowedHostHeader('kokpit.tailnet.ts.net', '127.0.0.1', 4173, 'kokpit.tailnet.ts.net', '')).toBe(true);
+        expect(
+            isAllowedHostHeader('kokpit.example.com', '127.0.0.1', 4173, '', 'https://kokpit.example.com/, invalid-url'),
+        ).toBe(true);
+        expect(isAllowedHostHeader('other.example.com', '127.0.0.1', 4173, '', 'https://kokpit.example.com')).toBe(false);
+    });
+
+    it('validates Origin headers with opt-in tunnel allowlists', () => {
+        expect(isAllowedOrigin(undefined)).toBe(true);
+        expect(isAllowedOrigin('http://127.0.0.1:4173')).toBe(true);
+        expect(isAllowedOrigin('http://localhost:4173')).toBe(true);
+        expect(isAllowedOrigin('https://evil.example')).toBe(false);
+        expect(isAllowedOrigin('not-a-url')).toBe(false);
+        expect(isAllowedOrigin('https://KOKPIT.tailnet.ts.net/', '127.0.0.1', 4173, 'https://kokpit.tailnet.ts.net')).toBe(true);
+        expect(isAllowedOrigin('https://other.tailnet.ts.net', '127.0.0.1', 4173, 'https://kokpit.tailnet.ts.net')).toBe(false);
+    });
+
+    it('matches direct entrypoints case-insensitively on Windows', () => {
+        expect(isDirectEntry('C:\\app\\dist\\server.mjs', 'file:///c:/app/dist/server.mjs', 'win32')).toBe(true);
+        expect(isDirectEntry('C:\\app\\dist\\other.mjs', 'file:///c:/app/dist/server.mjs', 'win32')).toBe(false);
+        expect(isDirectEntry(undefined, 'file:///c:/app/dist/server.mjs', 'win32')).toBe(false);
+        expect(isDirectEntry('C:/my app/dist/Server.js', 'file:///c:/my%20app/dist/server.js', 'win32')).toBe(true);
+        expect(isDirectEntry('/my app/server.js', 'file:///my%20app/server.js', 'linux')).toBe(true);
+        expect(isDirectEntry('/app/Server.js', 'file:///app/server.js', 'linux')).toBe(false);
+    });
+
+    it('loads prebuilt UI assets from dist/assets when present and returns null otherwise', async () => {
+        const tempRoot = mkdtempSync(join(tmpdir(), 'kokpit-ui-assets-'));
+        try {
+            expect(loadPrebuiltUiAssets(tempRoot)).toBeNull();
+            const assetsDir = join(tempRoot, 'dist', 'assets');
+            mkdirSync(assetsDir, { recursive: true });
+            writeFileSync(join(assetsDir, 'map-flow.js'), 'window.KokpitMapFlow = {};', 'utf8');
+            writeFileSync(join(assetsDir, 'map-flow.css'), '.react-flow {}', 'utf8');
+
+            const loaded = loadPrebuiltUiAssets(tempRoot);
+            expect(loaded).toEqual({
+                mapFlowJs: 'window.KokpitMapFlow = {};',
+                mapFlowCss: '.react-flow {}',
+            });
+
+            const resolved = await resolveUiAssets(tempRoot, { preferPrebuilt: true });
+            expect(resolved).toEqual(loaded);
+        } finally {
+            rmSync(tempRoot, { recursive: true, force: true });
+        }
     });
 
     it('keeps idle HTTP connections alive through long measurement requests', () => {

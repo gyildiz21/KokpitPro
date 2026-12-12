@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
@@ -30,4 +30,31 @@ export async function buildUiAssets(root: string): Promise<UiAssets> {
         mapFlowJs: javascript.text,
         mapFlowCss: readFileSync(stylesheetPath, 'utf8'),
     };
+}
+
+/**
+ * Loads pre-bundled UI assets from `dist/assets` when running the compiled
+ * production server, avoiding runtime esbuild work on startup.
+ */
+export function loadPrebuiltUiAssets(root: string): UiAssets | null {
+    const jsPath = resolve(root, 'dist', 'assets', 'map-flow.js');
+    const cssPath = resolve(root, 'dist', 'assets', 'map-flow.css');
+    if (!existsSync(jsPath) || !existsSync(cssPath)) return null;
+    if (!statSync(jsPath).isFile() || !statSync(cssPath).isFile()) return null;
+    const mapFlowJs = readFileSync(jsPath, 'utf8');
+    const mapFlowCss = readFileSync(cssPath, 'utf8');
+    if (!mapFlowJs || !mapFlowCss) return null;
+    return { mapFlowJs, mapFlowCss };
+}
+
+/**
+ * Resolves UI assets either from prebuilt `dist/assets` (when preferred and
+ * available) or by compiling `kokpit/ui/map-flow.tsx` on the fly.
+ */
+export async function resolveUiAssets(root: string, options?: { preferPrebuilt?: boolean }): Promise<UiAssets> {
+    if (options?.preferPrebuilt) {
+        const prebuilt = loadPrebuiltUiAssets(root);
+        if (prebuilt) return prebuilt;
+    }
+    return buildUiAssets(root);
 }

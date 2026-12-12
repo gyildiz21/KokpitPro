@@ -9,7 +9,7 @@ const artifacts = resolve('output', 'playwright');
 async function openKokpitWorkspace(page: Page): Promise<void> {
     await page.goto('/arayuz-onizleme.html');
     // Katalog satırları ilk kayıt renderında görünür olabilir; uygulama-hazır
-    // durumu başlangıçtaki plan+diyagram yüklemesinin gerçekten bittiği kapıdır.
+    // durumu planı doğrular. Harita çalışma alanına girildiğinde yüklenir.
     await expect(page.locator('body')).toHaveAttribute('data-app-ready', 'true', { timeout: 90_000 });
     await expect(page.locator('#previewGenerated')).toContainText('projectId:');
     const kokpitRow = page.locator('[data-project-row]').filter({ hasText: 'KokpitPro' });
@@ -96,7 +96,21 @@ test('Dilim 2 gerçek harita, dil, klavye ve duyarlı yerleşim kabulü', async 
     await page.locator('#mapSearch').fill('');
 
     // Kenar denetçisi yalnız graf sözleşmesindeki ölçülmüş import kaydını açar.
-    await page.locator('.react-flow__edge-interaction').first().click({ force: true });
+    // After restoring zoom the first edge can be outside the visible canvas.
+    const point = await page.locator('.react-flow__edge-interaction').evaluateAll(edges => {
+        for (const edge of edges) {
+            if (!(edge instanceof SVGPathElement)) continue;
+            const matrix = edge.getScreenCTM();
+            if (!matrix) continue;
+            for (const ratio of [0.5, 0.25, 0.75]) {
+                const { x, y } = edge.getPointAtLength(edge.getTotalLength() * ratio).matrixTransform(matrix);
+                if (document.elementFromPoint(x, y) === edge) return { x, y };
+            }
+        }
+        return null;
+    });
+    if (!point) throw new Error('No visible import edge can be clicked.');
+    await page.mouse.click(point.x, point.y);
     await expect(page.locator('#inspectorBody')).toContainText('Import kanıtı');
 
     const rectangles = await nodes.evaluateAll((elements) => elements.map((element) => {
