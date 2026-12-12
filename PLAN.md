@@ -681,6 +681,9 @@ KAPANMIŞ sayılmaz (koşum disiplini).
   `KokpitPro-Durdur.cmd`, `scripts/windows/`) hazırlandı.
   Kanıtlar `kokpit/workspace/__tests__/workspace.test.ts`, `kokpit/ui-preview.test.ts` ve
   `kokpit/server.test.ts`. Canlı ajan koordinasyonu ve görev kilidi Aşama 2 kapsamındadır.
+- [x] 2026-12-13 · Windows ve Linux giriş yolları, başlatıcının süreç kimliği,
+  sahiplik tablosunun dosya sütunu ve güncelliğini kaybetmiş kaynak kartları için
+  regresyon kontrolleri eklendi. Örnek sahiplik satırları görev olarak gösterilmez.
 
 ## Sabit kurallar (bu projede de geçerli)
 

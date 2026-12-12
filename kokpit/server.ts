@@ -1,6 +1,6 @@
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import { basename, dirname, extname, relative, resolve, sep } from 'node:path';
+import { basename, dirname, extname, relative, resolve, sep, posix, win32 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPortfolioBrief, buildProjectBrief, readProjectSourceDocument } from './brief/service';
 import { buildWorkspaceSummary, explainSingleProjectFile, readAllowedWorkspaceSource } from './workspace/service';
@@ -770,11 +770,11 @@ async function bootstrap(): Promise<void> {
 
 export function isDirectEntry(argv1: string | undefined, moduleUrl: string, platform = process.platform): boolean {
     if (!argv1) return false;
-    const entry = resolve(argv1);
-    const current = fileURLToPath(moduleUrl);
-    return platform === 'win32'
-        ? entry.toLowerCase() === current.toLowerCase()
-        : entry === current;
+    const windows = platform === 'win32';
+    const paths = windows ? win32 : posix;
+    const entry = paths.resolve(argv1);
+    const current = paths.normalize(fileURLToPath(moduleUrl, { windows }));
+    return windows ? entry.toLowerCase() === current.toLowerCase() : entry === current;
 }
 
 export async function startServer(): Promise<void> {

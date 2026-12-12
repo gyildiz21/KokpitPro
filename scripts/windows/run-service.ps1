@@ -48,7 +48,7 @@ $NodeExe = (Get-Command node -ErrorAction Stop).Source
 $PidFile = Join-Path $LogDir 'server.pid'
 
 $proc = Start-Process -FilePath $NodeExe `
-    -ArgumentList @('dist\server.mjs') `
+    -ArgumentList @(('"' + [System.IO.Path]::GetFullPath($EntryPoint) + '"')) `
     -WorkingDirectory $RepoRoot `
     -NoNewWindow `
     -PassThru `

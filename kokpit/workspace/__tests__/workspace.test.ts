@@ -105,6 +105,23 @@ describe('kokpit/workspace — deterministic file explainer and task summary', (
                 '| --- | --- | --- |',
                 '| Codex | `src/core/app.ts` | Ana uygulama akışı |',
                 '| Claude | `src/core/flags.ts` | Bayrak testleri |',
+                '',
+                '## Şu an tutulan dosyalar',
+                '| Kim | Dal | Dokunduğu dosyalar | Başlangıç |',
+                '|---|---|---|---|',
+                '| Claude | codex/reviewer | `src/core/app.ts` · `src/long-directory-for-integration-sources/services/reviewer/sourceIdentification.ts` | 12 Aralık 2026 |',
+                '',
+                '## Örnek satır',
+                '```',
+                '| Kim | Dal | Dokunduğu dosyalar | Başlangıç |',
+                '|---|---|---|---|',
+                '| Claude | codex/example | `src/example.ts` | 10 Eylül 2026 |',
+                '- **Claude**: `src/example-bullet.ts`',
+                '```',
+                '',
+                '| Durum | Tarih |',
+                '|---|---|',
+                '| Aktif | 12 Aralık 2026 |',
             ].join('\n'),
             'utf8',
         );
@@ -138,14 +155,31 @@ describe('kokpit/workspace — deterministic file explainer and task summary', (
         expect(summary.relatedDocs.some((d) => d.path === '.agents/SIMDI.md')).toBe(true);
         expect(summary.relatedDocs.some((d) => d.path === '.agents/dosya-sahipligi.md')).toBe(true);
         expect(summary.ownership.sourcePath).toBe('.agents/dosya-sahipligi.md');
-        expect(summary.ownership.entries.length).toBe(2);
+        expect(summary.ownership.entries.length).toBe(3);
         expect(summary.ownership.entries[0]?.owner).toBe('Codex');
+        expect(summary.ownership.entries[2]).toMatchObject({
+            owner: 'Claude',
+            scope: 'src/core/app.ts · src/long-directory-for-integration-sources/services/reviewer/sourceIdentification.ts',
+            note: 'codex/reviewer · 12 Aralık 2026',
+            line: 11,
+        });
 
         // Security check on explainSingleProjectFile
         const okFile = await explainSingleProjectFile(record, 'src/core/flags.ts');
         expect(okFile?.path).toBe('src/core/flags.ts');
         expect(await explainSingleProjectFile(record, '.env')).toBeNull();
         expect(await explainSingleProjectFile(record, '../outside.txt')).toBeNull();
+        expect(flagCard.canOpenSource).toBe(true);
+        writeFileSync(join(repo, 'src', 'core', 'app.ts'), 'export const changed = true;\n');
+        const stale = await buildWorkspaceSummary(record);
+        expect(stale.keyFiles.find(card => card.path === 'src/core/app.ts')).toMatchObject({
+            canOpenSource: false, inboundCount: null, outboundCount: null,
+        });
+        writeFileSync(join(repo, 'PLAN.md'), '# Yol haritası\nBu belge durum taşımaz.\n## P5\n- [ ] Gelecek iş');
+        const statusOnly = await buildWorkspaceSummary(record);
+        expect(statusOnly.brief.source.path).toBe('.agents/SIMDI.md');
+        expect(statusOnly.activePhase).toBeNull();
+        expect(statusOnly.nextItems).toEqual([]);
     });
 
     it('never invents fake ownership rows or graph metrics for GitHub-only projects', async () => {

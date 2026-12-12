@@ -70,6 +70,9 @@ describe('local server security boundaries', () => {
         expect(isDirectEntry('C:\\app\\dist\\server.mjs', 'file:///c:/app/dist/server.mjs', 'win32')).toBe(true);
         expect(isDirectEntry('C:\\app\\dist\\other.mjs', 'file:///c:/app/dist/server.mjs', 'win32')).toBe(false);
         expect(isDirectEntry(undefined, 'file:///c:/app/dist/server.mjs', 'win32')).toBe(false);
+        expect(isDirectEntry('C:/my app/dist/Server.js', 'file:///c:/my%20app/dist/server.js', 'win32')).toBe(true);
+        expect(isDirectEntry('/my app/server.js', 'file:///my%20app/server.js', 'linux')).toBe(true);
+        expect(isDirectEntry('/app/Server.js', 'file:///app/server.js', 'linux')).toBe(false);
     });
 
     it('loads prebuilt UI assets from dist/assets when present and returns null otherwise', async () => {

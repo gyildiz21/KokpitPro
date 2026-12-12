@@ -79,8 +79,17 @@ function Get-TrackedProcess {
     $trackedPid = 0
     if (-not [int]::TryParse($raw.Trim(), [ref]$trackedPid)) { return $null }
     $proc = Get-Process -Id $trackedPid -ErrorAction SilentlyContinue
-    if ($proc -and $proc.ProcessName -eq 'node') { return $proc }
-    return $null
+    if (-not $proc -or $proc.ProcessName -ne 'node') { return $null }
+
+    # PIDs can be reused. Only stop the node process launched for this exact
+    # checkout and entry point, including the quotes around the absolute path.
+    $expectedEntry = '"' + [System.IO.Path]::GetFullPath($EntryPoint) + '"'
+    $command = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $trackedPid" -ErrorAction SilentlyContinue
+    if (-not $command -or -not $command.CommandLine -or
+        $command.CommandLine.IndexOf($expectedEntry, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) {
+        return $null
+    }
+    return $proc
 }
 
 function Stop-KokpitService {

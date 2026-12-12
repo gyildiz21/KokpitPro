@@ -156,23 +156,40 @@ function firstDocTitleAndSummary(content: string, fallbackPath: string): { title
 function parseOwnershipMarkdown(sourcePath: string, content: string): WorkspaceOwnershipEntry[] {
     const entries: WorkspaceOwnershipEntry[] = [];
     const lines = content.split(/\r?\n/);
+    let fence: string | undefined;
+    let columns: { owner: number; scope: number } | undefined;
     for (let i = 0; i < lines.length; i += 1) {
         const trimmed = (lines[i] ?? '').trim();
-        if (!trimmed) continue;
-        // Markdown table row: | Agent | Path/Scope | Note |
-        if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
-            const cells = trimmed.slice(1, -1).split('|').map((c) => stripMarkdown(c));
-            if (cells.length < 2) continue;
-            if (cells.every((c) => /^[-:\s]+$/.test(c))) continue;
-            const firstLower = (cells[0] ?? '').toLocaleLowerCase('tr-TR');
-            if (/^(?:ajan|agent|sahip|owner|dosya|file|alan|scope|mod[üu]l)$/.test(firstLower)) continue;
-            const owner = cells[0]?.trim() || '';
-            const scope = cells[1]?.trim() || '';
-            const note = cells.slice(2).filter(Boolean).join(' · ');
+        if (fence) {
+            if (trimmed.startsWith(fence) && trimmed.replaceAll(fence[0]!, '') === '') fence = undefined;
+            continue;
+        }
+        const fenceStart = /^(?:`{3,}|~{3,})/.exec(trimmed)?.[0];
+        if (fenceStart) {
+            fence = fenceStart;
+            columns = undefined;
+            continue;
+        }
+        const cells = ownershipTableCells(trimmed);
+        if (cells) {
+            const separator = ownershipTableCells((lines[i + 1] ?? '').trim());
+            if (separator?.length === cells.length && separator.every((cell) => /^:?-{3,}:?$/.test(cell))) {
+                const normalized = cells.map((cell) => cell.toLowerCase());
+                const owner = normalized.findIndex((cell) => /^(?:kim|ajan|agent|sahip|owner)$/.test(cell));
+                const scope = normalized.findIndex((cell) => /^(?:dokunduğu dosyalar|dosya(?:lar)?|files?|path|yol|alan|scope|mod[üu]l)$/.test(cell));
+                columns = owner >= 0 && scope >= 0 ? { owner, scope } : undefined;
+                i += 1;
+                continue;
+            }
+            if (!columns) continue;
+            const { owner: ownerColumn, scope: scopeColumn } = columns;
+            const owner = cells[ownerColumn];
+            const scope = cells[scopeColumn];
+            const note = cells.filter((cell, index) => cell && index !== ownerColumn && index !== scopeColumn).join(' · ');
             if (owner && scope) {
                 entries.push({
                     owner: truncate(owner, 48),
-                    scope: truncate(scope, 96),
+                    scope,
                     note: truncate(note, 120),
                     sourcePath,
                     line: i + 1,
@@ -181,6 +198,7 @@ function parseOwnershipMarkdown(sourcePath: string, content: string): WorkspaceO
             if (entries.length >= 16) break;
             continue;
         }
+        columns = undefined;
         // Bullet style: - **Codex**: `src/...` — note
         const bullet = /^[-*]\s+\*\*([^*]+)\*\*\s*[:—–-]\s*(.+)$/.exec(trimmed);
         if (bullet?.[1] && bullet?.[2]) {
@@ -196,6 +214,11 @@ function parseOwnershipMarkdown(sourcePath: string, content: string): WorkspaceO
         }
     }
     return entries;
+}
+
+function ownershipTableCells(line: string): string[] | null {
+    if (!line.startsWith('|') || !line.endsWith('|')) return null;
+    return line.slice(1, -1).split(/(?<!\\)\|/).map((cell) => stripMarkdown(cell.replaceAll('\\|', '|')));
 }
 
 function extractBacktickPaths(text: string): string[] {
@@ -223,7 +246,11 @@ function extractPhaseInfo(project: ProjectRecord): {
     const livePlan = project.source.type === 'local'
         ? readProjectSourceDocument(project, project.index.planPath)
         : null;
-    const planText = livePlan?.content ?? project.index.planMarkdown;
+    const planText = project.source.type === 'local' ? livePlan?.content : project.index.planMarkdown;
+    // An explicitly non-status roadmap cannot substantiate an active phase.
+    if (!planText || /durum taşımaz|does not track (?:current )?status/i.test(planText.slice(0, 1200))) {
+        return { activePhase: null, nextItems: [], recentDone: [], activePhasePaths: new Set() };
+    }
     const scanned = scanRoadmapText(planText);
     const groups = scanned.groups;
 
@@ -415,7 +442,6 @@ export async function buildWorkspaceSummary(
     // 3. Build deterministic plain-language key file cards from measured graph (cache-backed!)
     const keyFiles: WorkspaceFileCard[] = [];
     const usedPaths = new Set<string>();
-    const canOpenSource = project.source.type === 'local';
 
     if (project.source.type === 'local') {
         const diagram = await buildProjectDiagram(workspaceDiagramInput(project));
@@ -456,7 +482,7 @@ export async function buildWorkspaceSummary(
                     outboundCount: candidate.outCount,
                     testPaths: candidate.ev?.testPaths ?? [],
                     phaseHeading: candidate.ev?.phaseHeading ?? null,
-                    canOpenSource,
+                    canOpenSource: Boolean(fileDoc),
                 }));
             }
         } else if (!limitations.some((l) => l.code === 'graph-unmeasured')) {
@@ -474,16 +500,15 @@ export async function buildWorkspaceSummary(
         for (const path of mentioned) {
             if (usedPaths.has(path)) continue;
             usedPaths.add(path);
-            const fileDoc = canOpenSource ? readMeasuredCodeFile(project, path) : null;
             keyFiles.push(explainProjectFile({
                 path,
-                content: fileDoc?.content ?? null,
+                content: null,
                 nodeId: null,
                 inboundCount: null,
                 outboundCount: null,
                 testPaths: [],
                 phaseHeading: activePhase?.heading ?? null,
-                canOpenSource: Boolean(fileDoc),
+                canOpenSource: false,
             }));
             if (keyFiles.length >= 12) break;
         }
