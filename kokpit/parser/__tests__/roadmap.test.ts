@@ -86,6 +86,31 @@ describe('kenar durumlar', () => {
         expect(scan.groups[1]?.items[0]?.completedAt).toBe('2026-01-02');
     });
 
+    it('Dilim 5 ve Dilim 5.2 ürün fazlarını ayrı kimlik ve madde kapsamlarında korur', () => {
+        const scan = scanRoadmapText(
+            [
+                '## Dilim 5 · Uyum',
+                '',
+                '- [x] teknik motor',
+                '',
+                '## Dilim 5.2 · Açıklanabilir Kokpit',
+                '',
+                '- [ ] kullanıcı açıklaması',
+                '',
+            ].join('\n'),
+        );
+
+        expect(scan.groups.map((group) => group.heading)).toEqual([
+            'Dilim 5 · Uyum',
+            'Dilim 5.2 · Açıklanabilir Kokpit',
+        ]);
+        expect(scan.groups.map((group) => group.items[0]?.phaseHeading)).toEqual([
+            'Dilim 5 · Uyum',
+            'Dilim 5.2 · Açıklanabilir Kokpit',
+        ]);
+        expect(scan.groups.map((group) => group.items[0]?.status)).toEqual(['done', 'open']);
+    });
+
     it('## başlığıyla başlayan dosya ## altına toplar', () => {
         const scan = scanRoadmapText('## Üst\n\n- [x] **A:** yapıldı — **Tamamlandı 2026-01-01**\n');
         expect(scan.groups).toHaveLength(1);

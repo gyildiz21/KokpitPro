@@ -1,7 +1,8 @@
 # KokpitPro — Arayüz Sözleşmesi (UI-SPEC)
 
-> **Durum:** 🟢 **BAĞLAYICI v1.1** (Patron onayı 2026-08-24; mimari harita ve
-> etkileşimli mimari denetim onayı 2026-08-27 — onay bloğu §son imzalı).
+> **Durum:** 🟢 **BAĞLAYICI v1.2** (Patron onayı 2026-08-24; mimari harita ve
+> etkileşimli mimari denetim onayı 2026-08-27; açıklanabilir Kokpit hedef akışı
+> ve Dilim 5.2 onayı 2026-08-31 — onay bloğu §son imzalı).
 > **Uygulama durumu
 > sözleşmeden ayrıdır:** §12 proje yaşam döngüsü büyük ölçüde bağlıdır; Harita
 > güncel indeks makbuzunda ölçülmüş repo verisini, ölçüm yoksa açıkça etiketli
@@ -11,7 +12,9 @@
 > rapor triage kuyruğu/kapatma akışı); ancak §10.7#1'deki aynı doğrulanmış
 > korpusta gerçek çelişki adayı kabulü henüz kapanmadı. Remap kanıta dayalı
 > öneri paneli Dilim 4 ile canlıya açıldı — öneriler insan-inceleme adayıdır;
-> `Uygula`/otomatik değişiklik yoktur (§5.3, DESIGN D7).
+> `Uygula`/otomatik değişiklik yoktur (§5.3, DESIGN D7). Dilim 5.2'nin
+> açıklanabilir kullanıcı akışı bağlayıcı hedef olarak onaylandı; çalışma
+> paketlerinin uygulama ve gerçek-korpus kabulü henüz açıktır (§10.9, DESIGN D8).
 > **Kapsam:** proje kataloğu, kalıcı yerel/GitHub bağlantı servisi, proje
 > değiştirici, veri izolasyonu, portföy karşılaştırması, tam-yükseklik kabuk,
 > Harita/Zaman/Delta/**Uyum** yüzeyleri ve Harita bağlamı Remap öneri paneli.
@@ -21,7 +24,7 @@
 > komutları ve duyarlı yerleşim. Katalog kayıtları `.kokpit/data/projects.json`
 > içinde kalıcıdır; kaynak/dal/commit/plan makbuzu gerçek yerel Git veya GitHub
 > Contents doğrulamasından gelir.
-> Üst sözleşmeler: `DESIGN.md` D1–D5.
+> Üst sözleşmeler: `DESIGN.md` D1–D8.
 
 ## §0 · Nasıl Okunur — vibecoding dostu kılavuz
 
@@ -49,8 +52,8 @@ rengin tek kayıt yerindeki adı.
 |---|---|---|
 | **RoadmapScan + PhaseFileScan** | ~~PhaseSlice[]~~ · ~~"Kokpit-IR v0"~~ | `kokpit/parser/schema.ts` |
 | **Kokpit-IR v0.2** (sync/violations/conflicts) | — | Dilim 5'te gelir |
-| **Dilim 0–5** (faz numaraları) | ~~D0/D1… önekleri~~ — DESIGN D1–D5 ile karışır | PLAN.md |
-| **D1–D5** | yalnız DESIGN karar ID'sidir, faz DEĞİLDİR | DESIGN.md |
+| **Dilim 0–5.2** (faz numaraları) | ~~D0/D1… önekleri~~ — DESIGN D1–D8 ile karışır | PLAN.md |
+| **D1–D8** | yalnız DESIGN karar ID'sidir, faz DEĞİLDİR | DESIGN.md |
 | **--st-done/partial/open/go** | ~~--done/--progress/--planned~~ | UI-SPEC §3.1 |
 
 
@@ -532,13 +535,15 @@ yapmaz.
 
 ---
 **Onay bloğu:** ✅ **Patron onayı VERİLDİ — 2026-08-24; v1.1 mimari harita ve
-etkileşimli mimari denetim genişletmesi 2026-08-27'de onaylandı.** Bu sözleşme BAĞLAYICIDIR; değişiklikler
+etkileşimli mimari denetim genişletmesi 2026-08-27'de, v1.2 açıklanabilir
+Kokpit ve Dilim 5.2 hedef akışı 2026-08-31'de onaylandı.** Bu sözleşme BAĞLAYICIDIR; değişiklikler
 Patron onayıyla sürüm artırarak yapılır. *(§6 bloğu 2026-08-24'te gerçek stack
 ile senkronlandı; Uyum=Dilim 5 olarak PLAN.md'ye
 işlendi; §5.0.1 deterministik grup ve ölçülmüş ilişki dili, §5.0.2 grup/kenar
 denetimi, görünüm sürekliliği ve tek-güncellik sözleşmesi 2026-08-27'de
 eklendi. §1/§4/§5.3 Remap paneli 2026-08-29'da Dilim 4 sözleşmesiyle
-genişletildi — öneri = insan-inceleme adayı, DESIGN D7.)*
+genişletildi — öneri = insan-inceleme adayı, DESIGN D7. §10.9 açıklanabilir
+kanıt hiyerarşisi ve AI yorum sınırı 2026-08-31'de DESIGN D8 ile eklendi.)*
 
 ---
 
@@ -636,10 +641,14 @@ D5 Dağıtım Yolu   ● 2026-08-24 Adopt (+1)  "yerel-önce"
 CORPUS_FROM_YEAR  ● 2026-08-22 Hold (-1)   "kod zaten açık"
 ```
 
-- Çelişki tespiti: eski otorite aynı konuyu açıkça sınırlıyor, daha yeni karar
-  genişletme yönü taşıyor ve en az iki konu terimi kesişiyorsa `candidate`
-  üretilir. Bu bir **insan incelemesi adayıdır**; onay olmadan açık çelişki ya
-  da çözülmüş karar sayılmaz.
+- Çelişki tespiti: eski otorite aynı konuyu cümle/madde düzeyinde açıkça
+  sınırlıyor, daha yeni karar genişletme veya ters yön taşıyor ve en az iki
+  **ayırt edici** konu terimi kesişiyorsa `candidate` üretilir. Tarih/yıl,
+  durum sözcüğü ve `açık`, `adı`, `backend` benzeri genel tokenlar tek başına
+  konu kanıtı değildir; ilgisiz karar akışları yalnız kelime kesişimiyle
+  eşleştirilmez. Bu bir **insan incelemesi adayıdır**; onay olmadan açık
+  çelişki ya da çözülmüş karar sayılmaz. AI yorumu aday üretemez veya
+  doğrulayamaz.
 - Yön-değişimi doğrulaması: yeni karar geldiğinde etkilenen belgelerin
   güncellenip güncellenmediği Akış B ile çaprazlanır.
 
@@ -682,6 +691,67 @@ Tümü Zod'lu; UI yalnız kayıtları dizer, tek sağlık yüzdesi üretmez.
 
 > Sentezin tamamı: `docs/arastirma/kokpit/` yan dosyası yerine bu bölümde
 > kalır — tasarım kanıtı sözleşmeden ayrı yaşamaz.
+
+### §10.9 Dilim 5.2 — Gerçek Korpus Karar Bütünlüğü ve Açıklanabilir Kokpit
+
+> **Patron kabulü (2026-08-31):** Kokpit yalnız teknik kaydı göstermeyecek;
+> kullanıcının kaydı anlamasını, güvenli eylemi seçmesini ve sonucu yeniden
+> doğrulamasını sağlayacaktır. Onaylanan hedef akış:
+> **tespit → anlama → eylem → yeniden ölçüm/doğrulama**.
+
+Bu ürün dilimi, DESIGN D5'in 2. maddesindeki SaaS/şema evrim sınırıyla aynı
+şey değildir. `Dilim 5.2` PLAN fazıdır; tasarım karar kimlikleri D1–D8 olarak
+ayrı kalır.
+
+#### §10.9.1 Bilgi hiyerarşisi
+
+Uyum, Delta ve faz denetçisi aynı üç katmanı kullanır:
+
+1. **Anlam:** `Ne oldu?` ve kullanıcının işine etkisi olan `Neden önemli?`.
+2. **Eylem:** en az bir güvenli `Önerilen eylem` ve `Nasıl doğrularım?` adımı.
+3. **Teknik kanıt:** dosya/satır, `reasonCode`, `ruleReference`, ölçüm kapsamı
+   ve `sourceRevision`; varsayılan olarak açılır ikincil ayrıntıdır.
+
+Temel anlam ve eylem metni deterministik TR/EN katalogdan gelir. Ürünün
+anlaşılabilirliği bir LLM'in bulunmasına, ağa veya ücretli çağrıya bağlı olamaz.
+
+#### §10.9.2 Yüzey davranışları
+
+- **Zaman:** `Dilim 5` ve `Dilim 5.2` ayrı satırlardır. Teknik teslim, gerçek
+  korpus kabulü ve insan onayı birbirine karıştırılmaz.
+- **Uyum:** aynı kural ve anlamlı kapsam altındaki tekrarlar önce gruplanır;
+  grup toplamı tekil ölçülmüş kayıt sayısını değiştirmez ve kullanıcı tekil
+  dosyalara iner. `nearMiss`, `roadmapBox` ve `handoff` gibi makine terimleri
+  ilk katmanda kullanıcı diline çevrilir.
+- **Delta:** `no-mapping`, `stale-receipt`, `no-local-checkout` ve diğer
+  ölçemezlik durumları boş beyaz alan değildir. Neden + uygun güvenli eylem
+  görünür; yalnız bayat makbuz yeniden indekslemeye, yerel checkout yokluğu
+  ise yerel çalışma kopyısı bağlamaya yönlendirir.
+- **Bağlam izolasyonu:** görünüm değiştiğinde sağ denetçi seçili yüzeyle
+  eşleşir veya sıfırlanır; Uyum kaydı Delta yanında ilgisiz biçimde kalamaz.
+
+#### §10.9.3 Opsiyonel AI yorumu
+
+AI açıklaması ayrı ve görünür `AI YORUMU` katmanıdır. Repo bazında açık opt-in
+olmadan çağrılmaz; sunucu tarafında ve env ile yapılandırılır. Çıktı en az
+`sourceRevision`, sağlayıcı/model, üretim zamanı ve sınırlarını taşır. Revizyon
+değişince bayat sayılır; sağlayıcı hatasında deterministik açıklama korunur.
+
+AI; ölçülmüş düğüm/kenar, ciddiyet, ihlal durumu, Delta modu veya kabul
+sonucunu değiştiremez; kayıt kapatamaz; çelişkiyi doğrulayamaz; otomatik kod
+değişikliği başlatamaz. Olası yol/çözüm yalnız `ÖNERİ / PROPOSED` kalır.
+
+#### §10.9.4 Kabul
+
+1. AI kapalıyken `Ne oldu / Neden önemli / Önerilen eylem / Nasıl doğrularım`
+   akışı TR/EN ve 1440/1024/768 genişliklerinde tamamlanır.
+2. Uyum tekrarları gruplanır fakat ölçülmüş tekil toplam ve kanıta iniş korunur.
+3. Delta'nın ölçülmüş ve ölçülemeyen gerçek-server senaryolarında uygun neden
+   ve eylem görünür; ilgisiz denetçi bağlamı taşınmaz.
+4. AI fixture koşumunda yorum açıkça etiketlidir, revizyona bağlıdır ve ölçüm
+   IR'ını değiştirmez; sağlayıcı hatası deterministik açıklamayı bozmaz.
+5. Gerçek korpus adayı yoksa karar kabulü açık kalır. Fixture, genel-token
+   eşleşmesi veya AI yorumu gerçek-korpus kabul kanıtı değildir.
 
 ---
 

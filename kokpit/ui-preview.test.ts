@@ -10,6 +10,14 @@ const spec = readFileSync(resolve(root, 'UI-SPEC.md'), 'utf8');
 const plan = readFileSync(resolve(root, 'PLAN.md'), 'utf8');
 
 describe('UI-SPEC v0.9 persistent project lifecycle', () => {
+    it('keeps the accepted Dilim 5.2 contract and timeline identity visible', () => {
+        expect(spec).toContain('### §10.9 Dilim 5.2 — Gerçek Korpus Karar Bütünlüğü ve Açıklanabilir Kokpit');
+        expect(spec).toContain('**tespit → anlama → eylem → yeniden ölçüm/doğrulama**');
+        expect(plan).toContain('## Dilim 5.2 · Gerçek Korpus Karar Bütünlüğü ve Açıklanabilir Kokpit');
+        expect(preview).toContain('"Dilim-5.2": "Real-corpus decision integrity and explainable cockpit"');
+        expect(preview).toContain('UI-SPEC v1.2 · persistent');
+    });
+
     it('keeps the complete project lifecycle visible in the canonical spec and plan', () => {
         expect(spec).toContain('## §12 · Proje Merkezi, bağlantılar ve veri izolasyonu');
         expect(spec).toContain('Kaynak → Doğrula → İndeksle → Hazır');
@@ -255,5 +263,93 @@ describe('Dilim 4 remap wiring', () => {
         expect(preview).toContain('data-remap-status="unmeasurable"');
         expect(preview).toContain('data-map-reindex="${escapeHtml(state.projectId)}"');
         expect(preview).toContain('status: "error"');
+    });
+});
+
+describe('Stage 1A portfolio management brief wiring', () => {
+    it('adds management summary and technical comparison toggle without losing the table', () => {
+        expect(preview).toContain('id="compareModeBrief"');
+        expect(preview).toContain('id="compareModeTable"');
+        expect(preview).toContain('id="compareBriefPanel"');
+        expect(preview).toContain('id="compareTablePanel"');
+        expect(preview).toContain('id="compareBriefGrid"');
+        expect(preview).toContain('id="compareBriefLimits"');
+        expect(preview).toContain('id="compareBodyRows"');
+        expect(preview).toContain('id="refreshBriefs"');
+        expect(preview).toContain('id="sourceDocDialog"');
+    });
+
+    it('wires live portfolio brief, refresh, source viewer, and session brief copy endpoints', () => {
+        expect(preview).toContain('apiRequest("/api/portfolio/brief")');
+        expect(preview).toContain('apiRequest("/api/portfolio/refresh", { method: "POST", body: JSON.stringify({ projectIds: [...compareSelection] }) })');
+        expect(preview).toContain('/source?path=${encodeURIComponent(relativePath)}');
+        expect(preview).toContain('data-brief-copy=');
+        expect(preview).toContain('data-brief-source=');
+        expect(preview).toContain('brief.sessionBriefMarkdown');
+        expect(preview).toContain('kokpit-compare-mode');
+    });
+
+    it('keeps Stage 1A brief keys present in both TR and EN dictionaries', () => {
+        const blocks = [...preview.matchAll(/Object\.assign\(I18N\.(tr|en), \{([\s\S]*?)\}\);/g)];
+        const keys = { tr: new Set<string>(), en: new Set<string>() };
+        for (const block of blocks) {
+            const language = block[1] as 'tr' | 'en';
+            for (const match of (block[2] ?? '').matchAll(/([A-Za-z0-9_]+)\s*:\s*(?:"|'|`)/g)) keys[language].add(match[1] ?? '');
+        }
+        for (const key of ['compareModeBrief', 'compareModeTable', 'briefRefresh', 'briefCopyAction', 'briefOpenSource', 'briefLimitsTitle', 'briefSourceDialogCopy']) {
+            expect(keys.tr.has(key), `TR missing key: ${key}`).toBe(true);
+            expect(keys.en.has(key), `EN missing key: ${key}`).toBe(true);
+        }
+    });
+});
+
+describe('Stage 1B workspace task overview and plain-language explainer wiring', () => {
+    it('adds the Task Overview tab while preserving Map, Timeline, Delta, and Compliance', () => {
+        expect(preview).toContain('id="tab-overview"');
+        expect(preview).toContain('id="view-overview"');
+        expect(preview).toContain('id="overviewContent"');
+        expect(preview).toContain('id="tab-map"');
+        expect(preview).toContain('id="tab-timeline"');
+        expect(preview).toContain('id="tab-delta"');
+        expect(preview).toContain('id="tab-compliance"');
+    });
+
+    it('wires live workspace summary, on-demand file explainer, and resets state on project switch', () => {
+        expect(preview).toContain('/workspace`');
+        expect(preview).toContain('/explain?path=${encodeURIComponent(relativePath)}');
+        expect(preview).toContain('async function loadWorkspaceSummary()');
+        expect(preview).toContain('function renderFileCardInspector(card)');
+        expect(preview).toContain('data-overview-file=');
+        expect(preview).toContain('data-explain-file=');
+        expect(preview).toContain('data-open-view="overview"');
+        const activation = /async function activateProject\([\s\S]+?\n    }/.exec(preview)?.[0] ?? '';
+        expect(activation).toContain('workspaceSummaryState = null;');
+        expect(activation).toContain('void loadWorkspaceSummary();');
+    });
+
+    it('keeps Stage 1B overview keys balanced across TR and EN dictionaries', () => {
+        const blocks = [...preview.matchAll(/Object\.assign\(I18N\.(tr|en), \{([\s\S]*?)\}\);/g)];
+        const keys = { tr: new Set<string>(), en: new Set<string>() };
+        for (const block of blocks) {
+            const language = block[1] as 'tr' | 'en';
+            for (const match of (block[2] ?? '').matchAll(/([A-Za-z0-9_]+)\s*:\s*(?:"|'|`)/g)) keys[language].add(match[1] ?? '');
+        }
+        for (const key of ['tabOverview', 'viewOverviewTitle', 'overviewKeyFiles', 'overviewFileWhat', 'overviewFileImpact', 'overviewOwnershipTitle', 'overviewReadFile']) {
+            expect(keys.tr.has(key), `TR missing key: ${key}`).toBe(true);
+            expect(keys.en.has(key), `EN missing key: ${key}`).toBe(true);
+        }
+    });
+
+    it('opens workspace immediately with loading states and avoids duplicate cold overview fetches', () => {
+        const activation = /async function activateProject\([\s\S]+?\n    }/.exec(preview)?.[0] ?? '';
+        const openIdx = activation.indexOf('showSection("workspace", { skipViewFetch: true })');
+        const loadIdx = activation.indexOf('await loadDiagramData();');
+        expect(openIdx).toBeGreaterThan(-1);
+        expect(loadIdx).toBeGreaterThan(openIdx);
+
+        const sectionFn = /function showSection\([\s\S]+?\n    }/.exec(preview)?.[0] ?? '';
+        expect(sectionFn).toContain('showView(activeView, { skipFetch: true });');
+        expect(preview).toContain('diagramState = { loading: true, measurable: false, projectId, reason: "" };');
+        expect(preview).toContain('data-map-loading="true"');
     });
 });

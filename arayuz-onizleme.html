@@ -188,9 +188,56 @@
     .journey-step strong { display: block; color: var(--text-2); font-size: 10.5px; }
     .journey-step span { display: block; margin-top: 2px; color: var(--text-3); font-size: 9.5px; line-height: 1.5; }
 
-    .compare-controls { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+    .compare-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .compare-controls { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 0; }
+    .compare-mode-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg-elevated); }
+    .compare-mode-btn { min-height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--text-3); cursor: pointer; font-size: 11px; font-weight: 600; transition: background 160ms ease, color 160ms ease; }
+    .compare-mode-btn:hover { color: var(--text-2); }
+    .compare-mode-btn[aria-pressed="true"] { background: var(--surface-2); color: var(--text); }
     .compare-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--text-3); cursor: pointer; font-size: 10.5px; }
     .compare-chip[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); background: var(--accent-soft); color: var(--text); }
+    .brief-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
+    .brief-card { display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); transition: border-color 160ms ease; }
+    .brief-card.is-stale { border-color: color-mix(in srgb, var(--st-partial) 42%, var(--line)); }
+    .brief-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .brief-card-identity { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brief-avatar { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 730; }
+    .brief-card-copy { min-width: 0; }
+    .brief-card-title { margin: 0; color: var(--text); font-size: 15px; font-weight: 700; letter-spacing: -.02em; }
+    .brief-card-meta { display: block; margin-top: 3px; overflow: hidden; color: var(--text-3); font-family: ui-monospace, "Cascadia Code", monospace; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .brief-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: 10px; font-weight: 650; white-space: nowrap; }
+    .brief-badge.is-approval-pending, .brief-badge.is-acceptance-open, .brief-badge.is-waiting-go { border-color: color-mix(in srgb, var(--st-partial) 42%, var(--line)); background: var(--st-partial-soft); color: var(--st-partial); }
+    .brief-badge.is-in-progress { border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); background: var(--accent-soft); color: var(--accent); }
+    .brief-badge.is-ready { border-color: color-mix(in srgb, var(--st-done) 42%, var(--line)); background: var(--st-done-soft); color: var(--st-done); }
+    .brief-badge.is-unmeasured { border-color: var(--line); background: var(--surface-2); color: var(--text-3); }
+    .brief-headline { margin: 0; color: var(--text); font-family: "Segoe UI Variable Display", sans-serif; font-size: 18px; font-weight: 690; line-height: 1.32; letter-spacing: -.02em; }
+    .brief-substatus { margin: -6px 0 0; color: var(--text-2); font-size: 11.5px; font-weight: 600; }
+    .brief-summary { margin: 0; color: var(--text-2); font-size: 12px; line-height: 1.6; }
+    .brief-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg-elevated); }
+    .brief-step { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text-2); font-size: 10.5px; font-weight: 600; }
+    .brief-step.is-highlight { border-color: color-mix(in srgb, var(--st-partial) 45%, var(--line)); background: var(--st-partial-soft); color: var(--st-partial); }
+    .brief-step-arrow { color: var(--text-3); font-size: 11px; user-select: none; }
+    .brief-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 13px; border-top: 1px solid var(--line); }
+    .brief-source-tag { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--text-3); font-family: ui-monospace, "Cascadia Code", monospace; font-size: 10px; }
+    .brief-source-tag code { overflow: hidden; max-width: 260px; text-overflow: ellipsis; white-space: nowrap; }
+    .brief-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .brief-actions .text-button { min-height: 32px; padding: 0 10px; font-size: 11px; }
+    .brief-limits { margin-top: 16px; padding: 15px 18px; border: 1px solid color-mix(in srgb, var(--st-partial) 32%, var(--line)); border-radius: 11px; background: color-mix(in srgb, var(--st-partial-soft) 55%, var(--surface)); }
+    .brief-limits-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--text); font-size: 12px; font-weight: 680; }
+    .brief-limits-head .icon { color: var(--st-partial); }
+    .brief-limits-list { display: grid; gap: 5px; margin: 0; padding-left: 18px; color: var(--text-2); font-size: 11px; line-height: 1.5; }
+    .brief-empty { padding: 32px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text-3); font-size: 12px; text-align: center; }
+    .source-dialog { width: min(860px, calc(100vw - 28px)); max-height: calc(100vh - 40px); padding: 0; border: 1px solid var(--line-strong); border-radius: 13px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-float); }
+    .source-dialog[open] { display: flex; flex-direction: column; }
+    .source-dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--line); background: var(--bg-elevated); }
+    .source-dialog-head h2 { margin: 0; font-family: ui-monospace, "Cascadia Code", monospace; font-size: 14px; font-weight: 700; word-break: break-all; }
+    .source-dialog-meta { margin: 4px 0 0; color: var(--text-3); font-size: 10.5px; }
+    .source-dialog-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+    .source-dialog-body { flex: 1; min-height: 240px; overflow: auto; padding: 14px 0; background: var(--bg); font-family: ui-monospace, "Cascadia Code", monospace; font-size: 11.5px; line-height: 1.6; }
+    .source-line { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 1px 18px 1px 10px; white-space: pre-wrap; word-break: break-word; }
+    .source-line.is-target { padding-left: 7px; border-left: 3px solid var(--st-partial); background: var(--st-partial-soft); }
+    .source-line-no { color: var(--text-3); font-size: 10px; text-align: right; user-select: none; }
+    .source-line-text { color: var(--text-2); }
     .compare-table-wrap { overflow-x: auto; }
     .compare-table { width: 100%; min-width: 820px; border-collapse: collapse; }
     .compare-table th, .compare-table td { padding: 15px 17px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
@@ -370,6 +417,40 @@
     .timeline-head { display: grid; grid-template-columns: 180px minmax(120px, 1fr) 52px; align-items: center; gap: 16px; }
     .timeline-name { color: var(--text); font-size: 12px; font-weight: 640; }
     .timeline-count { color: var(--text-3); font-size: 10.5px; text-align: right; }
+    .overview-shell { display: grid; gap: 16px; max-width: 1180px; padding: 18px 22px 28px; }
+    .overview-hero { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .overview-hero-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .overview-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .overview-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, .9fr); gap: 16px; align-items: start; }
+    .overview-col { display: grid; gap: 16px; min-width: 0; }
+    .overview-section { display: grid; gap: 11px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .overview-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .overview-section-head h2 { margin: 0; color: var(--text); font-size: 13.5px; font-weight: 700; }
+    .overview-section-head span { color: var(--text-3); font-size: 10.5px; }
+    .overview-section-hint { margin: -5px 0 2px; color: var(--text-3); font-size: 11px; line-height: 1.45; }
+    .overview-file-list, .overview-task-list, .overview-doc-list, .overview-owner-list { display: grid; gap: 7px; }
+    .overview-file-row, .overview-doc-row { display: grid; gap: 5px; width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg-elevated); color: inherit; text-align: left; cursor: pointer; transition: border-color 160ms ease, background 160ms ease; }
+    .overview-file-row:hover, .overview-doc-row:hover { border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); background: var(--surface-2); }
+    .overview-file-top, .overview-doc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .overview-file-title, .overview-doc-title { color: var(--text); font-size: 12px; font-weight: 660; }
+    .overview-file-summary, .overview-doc-summary { color: var(--text-2); font-size: 11px; line-height: 1.5; }
+    .overview-file-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: var(--text-3); font-family: ui-monospace, "Cascadia Code", monospace; font-size: 10px; }
+    .overview-impact-chip { display: inline-flex; align-items: center; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text-2); font-family: "Segoe UI Variable", sans-serif; font-size: 9.5px; font-weight: 640; white-space: nowrap; }
+    .overview-impact-chip.is-central { border-color: color-mix(in srgb, var(--st-partial) 42%, var(--line)); background: var(--st-partial-soft); color: var(--st-partial); }
+    .overview-task-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 9px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-elevated); font-size: 11.5px; color: var(--text-2); line-height: 1.45; }
+    .overview-task-row .status-mark { margin-top: 4px; }
+    .overview-task-row small { color: var(--text-3); font-family: ui-monospace, "Cascadia Code", monospace; font-size: 9.5px; white-space: nowrap; }
+    .overview-owner-row { display: grid; gap: 3px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-elevated); font-size: 11px; }
+    .overview-owner-row strong { color: var(--text); font-size: 11.5px; }
+    .overview-owner-row code { color: var(--accent); font-size: 10px; }
+    .overview-owner-row span { color: var(--text-3); font-size: 10.5px; line-height: 1.45; }
+    .overview-empty-note { margin: 0; color: var(--text-3); font-size: 11px; line-height: 1.5; }
+    .overview-tech-details { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
+    .overview-tech-details summary { cursor: pointer; padding: 9px 11px; color: var(--text-2); font-size: 11px; font-weight: 660; }
+    .overview-tech-body { display: grid; gap: 8px; padding: 8px 11px 11px; border-top: 1px solid var(--line); font-size: 10.5px; color: var(--text-2); }
+    .overview-symbol-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .overview-symbol-chip { padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg-elevated); color: var(--text-2); font-family: ui-monospace, "Cascadia Code", monospace; font-size: 9.5px; }
+    .overview-inspector-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
     .timeline-items { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
     .timeline-item { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg-elevated); color: var(--text-2); cursor: pointer; font-size: 11px; }
     .timeline-item:hover { border-color: var(--line-strong); background: var(--surface-2); color: var(--text); }
@@ -595,6 +676,7 @@
       body.inspector-open .inspector-scrim { opacity: 1; pointer-events: auto; }
       .signal-strip { grid-template-columns: 1fr; gap: 7px; }
       .signal-links { justify-content: flex-start; }
+      .overview-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 899px) {
       .topbar { grid-template-columns: 1fr auto; padding-bottom: 10px; }
@@ -640,6 +722,8 @@
       .project-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
       .project-row .project-field { display: grid !important; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; }
       .project-row-actions { justify-content: flex-start; }
+      .brief-grid { grid-template-columns: 1fr; }
+      .compare-bar { align-items: flex-start; flex-direction: column; }
       .compare-table { min-width: 0; }
       .compare-table thead { display: none; }
       .compare-table, .compare-table tbody, .compare-table tr, .compare-table td { display: block; width: 100%; }
@@ -723,6 +807,7 @@
 
     <div class="viewbar">
       <nav class="view-tabs" role="tablist" aria-label="Kokpit görünümleri" data-i18n-aria="viewTabs">
+        <button class="view-tab" id="tab-overview" type="button" role="tab" aria-selected="false" aria-controls="view-overview" data-view="overview" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><span data-i18n="tabOverview">Görev özeti</span></button>
         <button class="view-tab" id="tab-map" type="button" role="tab" aria-selected="true" aria-controls="view-map" data-view="map"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg><span data-i18n="tabMap">Harita</span></button>
         <button class="view-tab" id="tab-timeline" type="button" role="tab" aria-selected="false" aria-controls="view-timeline" data-view="timeline" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-timeline"></use></svg><span data-i18n="tabTimeline">Zaman</span></button>
         <button class="view-tab" id="tab-delta" type="button" role="tab" aria-selected="false" aria-controls="view-delta" data-view="delta" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-delta"></use></svg><span data-i18n="tabDelta">Delta</span></button>
@@ -748,6 +833,10 @@
       <section class="content-surface">
         <header class="view-header"><div class="view-title-wrap"><p class="eyebrow" data-i18n="workspaceLabel">Çalışma alanı</p><h1 id="viewTitle">Mimari harita</h1><p id="viewDescription">Faz ile kod yüzeyini aynı bağlamda inceleyin; bir düğüm seçerek kanıta inin.</p></div><div class="view-actions"><button class="text-button" id="resetPhase" type="button" data-i18n-aria="resetFilter" aria-label="Filtreyi sıfırla"><svg class="icon" aria-hidden="true"><use href="#i-fit"></use></svg><span data-i18n="resetFilter">Filtreyi sıfırla</span></button><button class="text-button primary" id="inspectorToggle" type="button" aria-pressed="true" data-i18n-aria="inspector" aria-label="Denetçi"><svg class="icon" aria-hidden="true"><use href="#i-panel"></use></svg><span data-i18n="inspector">Denetçi</span></button></div></header>
 
+        <section class="view-panel" id="view-overview" role="tabpanel" aria-labelledby="tab-overview" hidden>
+          <div class="overview-shell" id="overviewContent" aria-live="polite"></div>
+        </section>
+
         <section class="view-panel" id="view-map" role="tabpanel" aria-labelledby="tab-map">
           <div class="map-toolbar"><span id="mapCount" aria-live="polite">5 / 30 örnek düğüm</span><label class="map-search" for="mapSearch"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span class="sr-only" data-i18n="mapSearchLabel">Haritada ara</span><input id="mapSearch" type="search" autocomplete="off" data-i18n-placeholder="mapSearchPlaceholder" placeholder="Dosya veya düğüm ara…"></label><div class="map-tools"><button class="text-button" id="remapToggle" type="button" aria-pressed="false" aria-controls="remapPanel"><svg class="icon" aria-hidden="true"><use href="#i-remap"></use></svg><span data-i18n="remapToggle">Remap önerileri</span></button><button class="icon-button" id="zoomOut" type="button" data-i18n-aria="zoomOut" aria-label="Uzaklaştır"><svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg></button><button class="icon-button" id="zoomIn" type="button" data-i18n-aria="zoomIn" aria-label="Yakınlaştır"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></button><button class="icon-button" id="zoomFit" type="button" data-i18n-aria="fit" aria-label="Haritayı sığdır"><svg class="icon" aria-hidden="true"><use href="#i-fit"></use></svg></button></div></div>
           <div class="graph-viewport"><div class="graph-layer" id="graphLayer">
@@ -772,21 +861,34 @@
       <button class="inspector-scrim" id="inspectorScrim" type="button" aria-label="Denetçiyi kapat" data-i18n-aria="closeInspector" tabindex="-1"></button>
     </main>
 
-    <footer class="statusbar"><span class="status-meta"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><span id="planScope" data-i18n="planLoading">PLAN.md yükleniyor</span></span><span class="status-meta"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span id="previewGenerated">Kalıcı proje indeksi yükleniyor</span></span><span class="build-label">UI-SPEC v1.1 · persistent</span></footer>
+    <footer class="statusbar"><span class="status-meta"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><span id="planScope" data-i18n="planLoading">PLAN.md yükleniyor</span></span><span class="status-meta"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span id="previewGenerated">Kalıcı proje indeksi yükleniyor</span></span><span class="build-label">UI-SPEC v1.2 · persistent</span></footer>
     </section>
 
     <section class="product-screen" id="compareScreen" hidden>
       <div class="screen-shell">
-        <header class="screen-head"><div class="screen-head-copy"><p class="eyebrow" data-i18n="portfolioLabel">Portföy görünümü</p><h1 data-i18n="compareTitle">Projeleri karıştırmadan karşılaştırın.</h1><p data-i18n="compareBody">Kaynak, dal, güncellik ve plan kapsamı ayrı kalır. Bilinmeyen değerler sıfıra çevrilmez; tek bir yanıltıcı sağlık yüzdesi üretilmez.</p></div><div class="screen-actions"><button class="text-button primary" id="openActiveWorkspace" type="button"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg><span data-i18n="openWorkspace">Etkin projeyi aç</span></button></div></header>
-        <div class="compare-controls" id="compareControls" aria-label="Karşılaştırılacak projeler"></div>
-        <div class="compare-table-wrap"><table class="compare-table"><thead><tr><th data-i18n="project">Proje</th><th data-i18n="sourceBranch">Kaynak / dal</th><th data-i18n="connection">Bağlantı</th><th data-i18n="planCoverage">Plan kapsamı</th><th data-i18n="lastIndex">Son indeks</th><th data-i18n="nextAction">Sonraki eylem</th></tr></thead><tbody id="compareBodyRows"></tbody></table></div>
-        <p class="compare-note" data-i18n="compareNote">Karşılaştırma yalnız özet düzeyindedir. Bir projeyi açtığınızda çalışma alanı o projectId için baştan yüklenir.</p>
+        <header class="screen-head"><div class="screen-head-copy"><p class="eyebrow" data-i18n="portfolioLabel">Portföy görünümü</p><h1 id="compareHeading" data-i18n="compareTitle">Projeleri karıştırmadan karşılaştırın.</h1><p id="compareSubtitle" data-i18n="compareBody">Kaynak, dal, güncellik ve plan kapsamı ayrı kalır. Bilinmeyen değerler sıfıra çevrilmez; tek bir yanıltıcı sağlık yüzdesi üretilmez.</p></div><div class="screen-actions"><button class="text-button" id="refreshBriefs" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg><span data-i18n="briefRefresh">Kaynakları yenile</span></button><button class="text-button primary" id="openActiveWorkspace" type="button"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg><span data-i18n="openWorkspace">Etkin projeyi aç</span></button></div></header>
+        <div class="compare-bar">
+          <div class="compare-controls" id="compareControls" aria-label="Karşılaştırılacak projeler"></div>
+          <div class="compare-mode-switch" role="group" data-i18n-aria="compareModeAria" aria-label="Karşılaştırma görünüm modu">
+            <button class="compare-mode-btn" id="compareModeBrief" type="button" data-compare-mode="brief" aria-pressed="true" data-i18n="compareModeBrief">Yönetim özeti</button>
+            <button class="compare-mode-btn" id="compareModeTable" type="button" data-compare-mode="table" aria-pressed="false" data-i18n="compareModeTable">Teknik karşılaştırma</button>
+          </div>
+        </div>
+        <div id="compareBriefPanel">
+          <div class="brief-grid" id="compareBriefGrid" aria-live="polite"></div>
+          <section class="brief-limits" id="compareBriefLimits" hidden></section>
+        </div>
+        <div id="compareTablePanel" hidden>
+          <div class="compare-table-wrap"><table class="compare-table"><thead><tr><th data-i18n="project">Proje</th><th data-i18n="sourceBranch">Kaynak / dal</th><th data-i18n="connection">Bağlantı</th><th data-i18n="planCoverage">Plan kapsamı</th><th data-i18n="lastIndex">Son indeks</th><th data-i18n="nextAction">Sonraki eylem</th></tr></thead><tbody id="compareBodyRows"></tbody></table></div>
+          <p class="compare-note" data-i18n="compareNote">Karşılaştırma yalnız özet düzeyindedir. Bir projeyi açtığınızda çalışma alanı o projectId için baştan yüklenir.</p>
+        </div>
       </div>
     </section>
   </div>
 
-  <dialog id="commandDialog" aria-labelledby="commandTitle"><div class="command-head"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><label class="sr-only" for="commandInput" id="commandTitle" data-i18n="commandTitle">Komut ve arama</label><input id="commandInput" type="search" autocomplete="off" data-i18n-placeholder="commandPlaceholder" placeholder="Görünüm, proje veya faz ara…"><span class="keycap">Esc</span></div><div class="command-list"><button class="command-item" type="button" data-command="section:projects" data-search="projeler projects repo"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg><strong data-i18n="projectsNav">Projeler</strong><small>G</small></button><button class="command-item" type="button" data-command="section:compare" data-search="karşılaştır compare"><svg class="icon" aria-hidden="true"><use href="#i-compare"></use></svg><strong data-i18n="compareNav">Karşılaştır</strong><small>C</small></button><button class="command-item" type="button" data-command="view:map" data-search="harita map"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg><strong data-i18n="commandMap">Haritayı aç</strong><small>1</small></button><button class="command-item" type="button" data-command="view:timeline" data-search="zaman timeline"><svg class="icon" aria-hidden="true"><use href="#i-timeline"></use></svg><strong data-i18n="commandTimeline">Zamanı aç</strong><small>2</small></button><button class="command-item" type="button" data-command="view:delta" data-search="delta"><svg class="icon" aria-hidden="true"><use href="#i-delta"></use></svg><strong data-i18n="commandDelta">Delta'yı aç</strong><small>3</small></button><button class="command-item" type="button" data-command="view:compliance" data-search="uyum compliance"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><strong data-i18n="commandCompliance">Uyumu aç</strong><small>4</small></button></div><div class="command-empty" id="commandEmpty" hidden data-i18n="noResults">Sonuç bulunamadı</div><div class="command-foot"><span>↑↓ <span data-i18n="navigate">gezin</span></span><span>Enter <span data-i18n="open">aç</span></span><span>Esc <span data-i18n="close">kapat</span></span></div></dialog>
+  <dialog id="commandDialog" aria-labelledby="commandTitle"><div class="command-head"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><label class="sr-only" for="commandInput" id="commandTitle" data-i18n="commandTitle">Komut ve arama</label><input id="commandInput" type="search" autocomplete="off" data-i18n-placeholder="commandPlaceholder" placeholder="Görünüm, proje veya faz ara…"><span class="keycap">Esc</span></div><div class="command-list"><button class="command-item" type="button" data-command="section:projects" data-search="projeler projects repo"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg><strong data-i18n="projectsNav">Projeler</strong><small>G</small></button><button class="command-item" type="button" data-command="section:compare" data-search="karşılaştır compare"><svg class="icon" aria-hidden="true"><use href="#i-compare"></use></svg><strong data-i18n="compareNav">Karşılaştır</strong><small>C</small></button><button class="command-item" type="button" data-command="view:overview" data-search="görev özeti task overview"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><strong data-i18n="commandOverview">Görev özetini aç</strong><small>0</small></button><button class="command-item" type="button" data-command="view:map" data-search="harita map"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg><strong data-i18n="commandMap">Haritayı aç</strong><small>1</small></button><button class="command-item" type="button" data-command="view:timeline" data-search="zaman timeline"><svg class="icon" aria-hidden="true"><use href="#i-timeline"></use></svg><strong data-i18n="commandTimeline">Zamanı aç</strong><small>2</small></button><button class="command-item" type="button" data-command="view:delta" data-search="delta"><svg class="icon" aria-hidden="true"><use href="#i-delta"></use></svg><strong data-i18n="commandDelta">Delta'yı aç</strong><small>3</small></button><button class="command-item" type="button" data-command="view:compliance" data-search="uyum compliance"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><strong data-i18n="commandCompliance">Uyumu aç</strong><small>4</small></button></div><div class="command-empty" id="commandEmpty" hidden data-i18n="noResults">Sonuç bulunamadı</div><div class="command-foot"><span>↑↓ <span data-i18n="navigate">gezin</span></span><span>Enter <span data-i18n="open">aç</span></span><span>Esc <span data-i18n="close">kapat</span></span></div></dialog>
   <dialog class="connect-dialog" id="connectDialog" aria-labelledby="connectTitle"><header class="connect-head"><div><p class="eyebrow" data-i18n="interactivePreview">Gerçek bağlantı</p><h2 id="connectTitle" data-i18n="connectTitle">Projeyi KokpitPro'ya ekle</h2><p data-i18n="connectIntro">Repo doğrulanır, plan kaynağı gerçek parser ile indekslenir ve kayıt diskte kalıcı tutulur.</p></div><button class="icon-button" id="connectClose" type="button" aria-label="Bağlantı akışını kapat"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></header><div class="connect-steps" id="connectSteps"><span class="connect-step is-current" data-step="1" data-i18n="sourceStep">Kaynak</span><span class="connect-step" data-step="2" data-i18n="verifyStep">Doğrula</span><span class="connect-step" data-step="3" data-i18n="indexStep">İndeksle</span><span class="connect-step" data-step="4" data-i18n="readyStep">Hazır</span></div><div class="connect-body" id="connectBody"></div><div class="connect-foot"><button class="text-button connect-cancel" id="connectCancel" type="button" data-i18n="cancel">İptal</button><button class="text-button" id="connectBack" type="button" data-i18n="back" disabled>Geri</button><button class="text-button primary" id="connectNext" type="button" data-i18n="continue" disabled>Devam</button></div></dialog>
+  <dialog class="source-dialog" id="sourceDocDialog" aria-labelledby="sourceDocTitle"><header class="source-dialog-head"><div><h2 id="sourceDocTitle">Belge</h2><p class="source-dialog-meta" id="sourceDocMeta"></p></div><div class="source-dialog-actions"><button class="text-button" id="sourceDocCopy" type="button" data-i18n="briefSourceDialogCopy">Metni kopyala</button><button class="icon-button" id="sourceDocClose" type="button" data-i18n-aria="briefSourceDialogClose" aria-label="Belge önizlemesini kapat"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></div></header><div class="source-dialog-body" id="sourceDocBody"></div></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- file:// açılışında fetch yasaklanır. Bu gömülü kopya yalnız o durumda
@@ -1293,6 +1395,67 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       `npm audit --omit=dev` (**0 açık**) doğrulandı. Bunlar dış GitHub App
       kurulumu veya gerçek çelişki korpusu kabulünün yerine geçmez.
 
+## Dilim 5.2 · Gerçek Korpus Karar Bütünlüğü ve Açıklanabilir Kokpit
+
+> **Patron kararı (2026-08-31):** hedef kullanıcı akışı kabul edildi:
+> **tespit → anlama → eylem → yeniden ölçüm/doğrulama**. Bu kayıt uygulama
+> kapanışı değildir. DESIGN D5'in 2. maddesindeki SaaS/şema sınırıyla ürün
+> fazı `Dilim 5.2` birbirine karıştırılmaz.
+
+- [x] **Sözleşme ve zaman görünümü kaydı:** `UI-SPEC.md` v1.2 §10.9 ve
+      `DESIGN.md` D8 bağlayıcı hâle getirildi; PLAN'da ayrı Dilim 5.2 grubu,
+      TR/EN zaman görünümü kimliği ve Dilim 5/5.2 ayrım nöbetçisi eklendi.
+- [ ] **Gerçek korpus çelişki motoru:** tarih/genel tokenları konu kanıtı
+      sayma; cümle/madde düzeyinde sınırlama↔genişletme yönünü ve karar akışı
+      kimliğini doğrula; MethodLogos koşumunda ham/elenen/insan-doğrulanan aday
+      sayılarını kapsam ve truncation gerekçeleriyle raporla. Aday uydurma.
+- [ ] **`ExplanationEnvelope v1` sözleşmesi:** ölçüm IR'ından ayrı `.strict()`
+      açıklama projection'ı; `sourceRevision`, konu kimliği, anlam, etki,
+      eylem, doğrulama, kanıt, köken ve sınır alanlarını dondur.
+- [ ] **Deterministik TR/EN açıklama kataloğu:** başlangıç Uyum kuralları,
+      senkron near-miss nedenleri ve Delta ölçemezlik kodları AI kapalıyken
+      `Ne oldu / Neden önemli / Önerilen eylem / Nasıl doğrularım` üretir.
+- [ ] **Açıklanabilir Uyum kuyruğu:** aynı kural+kapsam tekrarlarını tekil
+      toplamı bozmadan grupla; kullanıcı dilini ilk katmana, dosya/satır,
+      teknik mesaj ve rule code'u açılır teknik kanıta taşı.
+- [ ] **Eyleme dönük Delta ve bağlam izolasyonu:** ölçülmüş/ölçülemeyen canlı
+      maddelerde doğru neden ve güvenli eylemi göster; `stale-receipt` ile
+      `no-local-checkout` eylemlerini ayır; görünüm değişiminde ilgisiz denetçiyi
+      eşleştir veya sıfırla.
+- [ ] **Opsiyonel AI yorumu:** repo-bazlı açık opt-in + sunucu/env sınırı;
+      görünür `AI YORUMU`, sağlayıcı/model/revizyon/zaman/sınır provenance'ı;
+      provider hatasında deterministik fallback. Ölçüm, ciddiyet, durum,
+      Delta veya kabul mutasyonu ve otomatik kod değişikliği YASAK.
+- [ ] **Gerçek-server ve bağımsız kabul:** AI kapalı/açık/hata, Uyum grubu,
+      Delta measured/no-mapping/stale/no-local-checkout, Dilim 5.2 Zaman,
+      TR/EN, klavye ve 1440/1024/768 senaryolarını doğrula; bağımsız denetçi
+      `APPROVE`, `APPROVE_WITH_OPEN_EXTERNAL_GATE` veya `REJECT` versin.
+
+- **Kabul:** teknik uygulama ve hermetik kapılar yeşilse
+  `TECHNICALLY_HARDENED`; aynı doğrulanmış gerçek korpusta insanın doğruladığı
+  karar/otorite çifti varsa `REAL_CORPUS_ACCEPTED`. Gerçek aday yoksa
+  `REAL_CORPUS_ACCEPTANCE_OPEN` kalır; fixture, genel-token eşleşmesi veya AI
+  yorumu kabul kanıtı değildir.
+
+## Aşama 1A · Yönetim özeti ve harita önbelleği
+
+- [x] 2026-12-12 · Portföy açılışı ve seçili belgelerin yenilenmesi harita taramasından ayrıldı.
+  Durum tablosundaki açık kabul satırı, tarihli kayıtlardaki açık iş sırası ve kaynak erişimi
+  için regresyon testleri eklendi. Tarama sırasında revizyon değişirse sonuç önbelleğe girmez;
+  eşzamanlı soğuk taramalar tek uçuşta (singleflight) birleştirilir.
+  Kanıtlar `kokpit/brief/__tests__/brief.test.ts`, `kokpit/importgraph/__tests__/cache.test.ts`
+  ve `e2e/stage-1a-portfolio.spec.ts`. Yerel belge bilgisi test veya yayın kabulü sayılmaz.
+
+## Aşama 1B · Çalışma alanı görev özeti ve anlaşılır dosya kartları
+
+- [x] 2026-12-12 · Çalışma alanına `Görev özeti` sekmesi, deterministik sade dil dosya
+  açıklayıcısı (`/api/projects/:id/workspace`, `/api/projects/:id/explain`), salt-okunur
+  `.agents/dosya-sahipligi.md` okuyucusu ve anında ekran geçişli yükleme durumu eklendi.
+  Üretim derlemesi (`scripts/build.mjs`) ve tek tık Windows başlatıcıları (`KokpitPro.cmd`,
+  `KokpitPro-Durdur.cmd`, `scripts/windows/`) hazırlandı.
+  Kanıtlar `kokpit/workspace/__tests__/workspace.test.ts`, `kokpit/ui-preview.test.ts` ve
+  `kokpit/server.test.ts`. Canlı ajan koordinasyonu ve görev kilidi Aşama 2 kapsamındadır.
+
 ## Sabit kurallar (bu projede de geçerli)
 
 1. Sahte kapı yok: capability yoksa yüzey çizilmez.
@@ -1411,12 +1574,83 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       remapSourceRevision: "Source revision", remapLoading: "Loading remap report", remapLoadError: "Remap report unavailable",
       remapReasonStale: "Stale receipt", remapReasonNoLocalCheckout: "No local checkout", remapReasonScanFailed: "Scan failed", remapReasonRootUnreadable: "Repository root unreadable", remapReasonRevisionCheckFailed: "Revision check failed", remapReasonRevisionChanged: "Working tree changed during measurement"
     });
+    Object.assign(I18N.tr, {
+      compareModeBrief: "Yönetim özeti", compareModeTable: "Teknik karşılaştırma", compareModeAria: "Karşılaştırma görünüm modu",
+      briefRefresh: "Kaynakları yenile", briefRefreshing: "Yenileniyor…", briefRefreshedToast: "Proje durum belgeleri canlı okundu.",
+      briefLoading: "Proje durum özetleri okunuyor…", briefLoadError: "Portföy özeti alınamadı",
+      briefEmptySelection: "Özet görmek için yukarıdan en az bir proje seçin.", briefNoProjects: "Kayıtlı proje bulunamadı.",
+      briefCopyAction: "Brifing kopyala", briefCopiedToast: "Oturum brifingi panoya kopyalandı.",
+      briefOpenSource: "Kaynağı aç ↗", briefWorkspace: "Çalışma alanı", briefPendingDecisions: "bekleyen karar",
+      briefLimitsTitle: "Ölçüm sınırları",
+      briefStatusApprovalPending: "Onay bekliyor", briefStatusAcceptanceOpen: "Kabul açık", briefStatusWaitingGo: "GO bekliyor",
+      briefStatusInProgress: "Devam ediyor", briefStatusReady: "Güncel", briefStatusUnmeasured: "Ölçülmedi",
+      briefReadLiveDoc: "Canlı belge", briefReadIndexedPlan: "Plan makbuzu", briefReadUnreadable: "Okunamadı",
+      briefSourceDialogLoading: "Kaynak belge okunuyor…", briefSourceDialogError: "Kaynak belge açılamadı",
+      briefSourceDialogCopy: "Metni kopyala", briefSourceDialogCopied: "Belge metni panoya kopyalandı.",
+      briefSourceDialogClose: "Belge önizlemesini kapat", briefSourceDialogTruncated: "Belge boyutu nedeniyle kısaltıldı.",
+      briefSourceLines: "satır"
+    });
+    Object.assign(I18N.en, {
+      compareModeBrief: "Management summary", compareModeTable: "Technical comparison", compareModeAria: "Comparison view mode",
+      briefRefresh: "Refresh sources", briefRefreshing: "Refreshing…", briefRefreshedToast: "Project status documents reloaded live.",
+      briefLoading: "Reading project status summaries…", briefLoadError: "Portfolio summary could not be loaded",
+      briefEmptySelection: "Select at least one project above to inspect its summary.", briefNoProjects: "No registered projects found.",
+      briefCopyAction: "Copy brief", briefCopiedToast: "Session brief copied to clipboard.",
+      briefOpenSource: "Open source ↗", briefWorkspace: "Workspace", briefPendingDecisions: "pending decisions",
+      briefLimitsTitle: "Measurement limits",
+      briefStatusApprovalPending: "Approval pending", briefStatusAcceptanceOpen: "Acceptance open", briefStatusWaitingGo: "Waiting for GO",
+      briefStatusInProgress: "In progress", briefStatusReady: "Up to date", briefStatusUnmeasured: "Unmeasured",
+      briefReadLiveDoc: "Live document", briefReadIndexedPlan: "Plan receipt", briefReadUnreadable: "Unreadable",
+      briefSourceDialogLoading: "Loading source document…", briefSourceDialogError: "Source document could not be opened",
+      briefSourceDialogCopy: "Copy text", briefSourceDialogCopied: "Document text copied to clipboard.",
+      briefSourceDialogClose: "Close document preview", briefSourceDialogTruncated: "Truncated due to document size.",
+      briefSourceLines: "lines"
+    });
+    Object.assign(I18N.tr, {
+      tabOverview: "Görev özeti", commandOverview: "Görev özetini aç",
+      viewOverviewTitle: "Görev özeti", viewOverviewBody: "Kod bilmeden aktif işi, öne çıkan dosyaların ne işe yaradığını, belgeleri ve ölçüm sınırlarını görün.",
+      overviewLoading: "Çalışma alanı görev özeti hazırlanıyor…", overviewLoadError: "Görev özeti yüklenemedi",
+      overviewOpenMap: "Mimari haritaya geç", overviewKeyFiles: "Öne çıkan dosyalar",
+      overviewKeyFilesHint: "Bir dosyaya tıklayın; sade anlatımı ve etki alanı denetçide açılsın.",
+      overviewNoFiles: "Bu proje için öne çıkan dosya henüz ölçülmedi.", overviewNextItems: "Sıradaki işler",
+      overviewNoNextItems: "Aktif fazda açık görev maddesi görünmüyor.", overviewRelatedDocs: "İlgili belgeler",
+      overviewNoDocs: "Erişilebilir proje belgesi bulunmadı.", overviewRecentDone: "Tamamlanan son işler",
+      overviewNoRecentDone: "Plan kaydında tamamlanmış madde bulunmadı.", overviewOwnershipTitle: "Dosya sahipliği (salt okunur)",
+      overviewImpactImporters: "bağlı modül", overviewImpactLeaf: "uç dosya", overviewImpactUnmeasured: "etki ölçülmedi",
+      overviewFileWhat: "Bu dosya ne işe yarar?", overviewFileImpact: "Değişiklik neleri etkiler?",
+      overviewTechDetails: "Teknik ayrıntılar", overviewExportedSymbols: "Dışa aktarılan ana semboller",
+      overviewReadFile: "Dosyayı oku ↗", overviewPlainExplain: "Sade açıklamayı aç", overviewExplainError: "Dosya açıklaması alınamadı"
+    });
+    Object.assign(I18N.en, {
+      tabOverview: "Task overview", commandOverview: "Open task overview",
+      viewOverviewTitle: "Task overview", viewOverviewBody: "See active work, plain-language file roles, project documents, and measurement boundaries without reading raw code.",
+      overviewLoading: "Preparing workspace task summary…", overviewLoadError: "Task summary could not be loaded",
+      overviewOpenMap: "Open architecture map", overviewKeyFiles: "Key files",
+      overviewKeyFilesHint: "Select any file to open its plain-language role and impact in the inspector.",
+      overviewNoFiles: "No key files measured for this project yet.", overviewNextItems: "Next up",
+      overviewNoNextItems: "No open task items found in the active phase.", overviewRelatedDocs: "Related documents",
+      overviewNoDocs: "No accessible project documents found.", overviewRecentDone: "Recently completed",
+      overviewNoRecentDone: "No completed items found in the plan record.", overviewOwnershipTitle: "File ownership (read-only)",
+      overviewImpactImporters: "importers", overviewImpactLeaf: "leaf file", overviewImpactUnmeasured: "unmeasured",
+      overviewFileWhat: "What does this file do?", overviewFileImpact: "What does a change affect?",
+      overviewTechDetails: "Technical details", overviewExportedSymbols: "Exported symbols",
+      overviewReadFile: "Read file ↗", overviewPlainExplain: "Show plain explanation", overviewExplainError: "File explanation unavailable"
+    });
     let PROJECTS = {};
-    const viewCopy = { map: ["viewMapTitle", "viewMapBody"], timeline: ["viewTimelineTitle", "viewTimelineBody"], delta: ["viewDeltaTitle", "viewDeltaBody"], compliance: ["viewComplianceTitle", "viewComplianceBody"] };
+    const viewCopy = { overview: ["viewOverviewTitle", "viewOverviewBody"], map: ["viewMapTitle", "viewMapBody"], timeline: ["viewTimelineTitle", "viewTimelineBody"], delta: ["viewDeltaTitle", "viewDeltaBody"], compliance: ["viewComplianceTitle", "viewComplianceBody"] };
     let language = localStorage.getItem("kokpit-language") || "tr";
     let activeProjectId = null;
     let activeSection = "projects";
     let compareSelection = new Set();
+    let compareMode = localStorage.getItem("kokpit-compare-mode") === "table" ? "table" : "brief";
+    let portfolioBriefState = { status: "idle", projects: [], generatedAt: null, error: "" };
+    let portfolioBriefRequestId = 0;
+    let workspaceSummaryState = null;
+    let workspaceSummaryRequestId = 0;
+    let explainedFileCache = new Map();
+    let sourceDocRequestId = 0;
+    let workspaceNeedsReload = false;
+    let activeSourceDocText = "";
     let connectState = { step: 1, source: null, addedProjectId: null, input: {}, verified: null, busy: false, error: "" };
     let activeView = "map";
     let selectedNode = null;
@@ -1443,7 +1677,7 @@ KAPANMIŞ sayılmaz (koşum disiplini).
     const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
     const t = key => I18N[language][key] ?? key;
     const activeProject = () => PROJECTS[activeProjectId];
-    const PHASE_NAMES_EN = { "Dilim-0": "Engine bootstrap", "Dilim-0.1": "Parser acceptance run", "Dilim-0.2": "External audit response", "Dilim-1": "Phase-document parser", "Dilim-2.0": "Pure diagram engine port", "Dilim-2": "Map and status coloring", "Dilim-2.1": "Project hub and repository lifecycle", "Dilim-2.2": "Evidence-backed semantic architecture", "Dilim-2.3": "Interactive architecture inspection", "Dilim-3": "Delta preview", "Dilim-4": "Remap suggestions", "Dilim-5": "Compliance telemetry" };
+    const PHASE_NAMES_EN = { "Dilim-0": "Engine bootstrap", "Dilim-0.1": "Parser acceptance run", "Dilim-0.2": "External audit response", "Dilim-1": "Phase-document parser", "Dilim-2.0": "Pure diagram engine port", "Dilim-2": "Map and status coloring", "Dilim-2.1": "Project hub and repository lifecycle", "Dilim-2.2": "Evidence-backed semantic architecture", "Dilim-2.3": "Interactive architecture inspection", "Dilim-3": "Delta preview", "Dilim-4": "Remap suggestions", "Dilim-5": "Compliance telemetry", "Dilim-5.2": "Real-corpus decision integrity and explainable cockpit" };
 
     function mapStateKey() {
       const metadata = activeDiagram()?.receipt?.graph?.metadata;
@@ -1573,7 +1807,7 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       const preferred = options.preferredId && PROJECTS[options.preferredId] ? options.preferredId : registry.activeProjectId && PROJECTS[registry.activeProjectId] ? registry.activeProjectId : ids[0];
       compareSelection = new Set([...compareSelection].filter(id => PROJECTS[id]));
       ids.slice(0, 2).forEach(id => compareSelection.add(id));
-      await activateProject(preferred, { persist: false, openWorkspace: Boolean(options.openWorkspace) });
+      await activateProject(preferred, { persist: false, openWorkspace: Boolean(options.openWorkspace), deferAnalysis: options.deferAnalysis });
       return registry;
     }
     function localized(value) { return value && typeof value === "object" ? value[language] : value; }
@@ -1600,9 +1834,167 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       $('#contextPlan').textContent = `${project.planFile} · ${connectionLabel(project)}`;
       $('#contextIndex').textContent = localized(project.lastIndex);
     }
+    function briefStatusLabel(statusKind) {
+      if (statusKind === "approval-pending") return t("briefStatusApprovalPending");
+      if (statusKind === "acceptance-open") return t("briefStatusAcceptanceOpen");
+      if (statusKind === "waiting-go") return t("briefStatusWaitingGo");
+      if (statusKind === "in-progress") return t("briefStatusInProgress");
+      if (statusKind === "ready") return t("briefStatusReady");
+      return t("briefStatusUnmeasured");
+    }
+    function briefReadLabel(readStatus) {
+      if (readStatus === "live-doc") return t("briefReadLiveDoc");
+      if (readStatus === "indexed-plan") return t("briefReadIndexedPlan");
+      return t("briefReadUnreadable");
+    }
+    function setCompareMode(nextMode) {
+      compareMode = nextMode === "table" ? "table" : "brief";
+      try { localStorage.setItem("kokpit-compare-mode", compareMode); }
+      catch { /* Depolama kullanılamıyorsa görünüm oturum içinde çalışır. */ }
+      renderCompare();
+    }
+    async function loadPortfolioBrief(options = {}) {
+      const requestId = ++portfolioBriefRequestId;
+      const refreshButton = $('#refreshBriefs');
+      if (options.refresh && refreshButton) {
+        refreshButton.disabled = true;
+        const label = refreshButton.querySelector('span');
+        if (label) label.textContent = t("briefRefreshing");
+      }
+      portfolioBriefState = { ...portfolioBriefState, status: "loading", error: "" };
+      renderCompare();
+      try {
+        const payload = options.refresh
+          ? await apiRequest("/api/portfolio/refresh", { method: "POST", body: JSON.stringify({ projectIds: [...compareSelection] }) })
+          : await apiRequest("/api/portfolio/brief");
+        if (requestId !== portfolioBriefRequestId) return;
+        if (options.refresh) {
+          const registry = await apiRequest("/api/projects");
+          if (requestId !== portfolioBriefRequestId) return;
+          registry.projects.forEach((record, index) => {
+            if (PROJECTS[record.id]) PROJECTS[record.id] = normalizeProject(record, index);
+          });
+          if (payload.refreshedIds?.includes(activeProjectId) || payload.errors?.some(item => item.projectId === activeProjectId)) workspaceNeedsReload = true;
+          renderProjectChrome(); renderProjectMenu(); renderProjectCatalog(); renderProjectContext();
+        }
+        const failures = (payload.errors || []).map(item => PROJECTS[item.projectId]?.name || item.projectId);
+        portfolioBriefState = {
+          status: failures.length ? "error" : "ready",
+          projects: Array.isArray(payload?.projects) ? payload.projects : [],
+          generatedAt: payload?.generatedAt || null,
+          error: failures.join(", ")
+        };
+        if (failures.length) showToast(t("briefLoadError") + " · " + failures.join(", "));
+        else if (options.refresh) showToast(t("briefRefreshedToast"));
+      } catch (error) {
+        if (requestId !== portfolioBriefRequestId) return;
+        portfolioBriefState = { status: "error", projects: portfolioBriefState.projects, generatedAt: portfolioBriefState.generatedAt, error: error.message };
+      } finally {
+        if (refreshButton && requestId === portfolioBriefRequestId) {
+          refreshButton.disabled = false;
+          const label = refreshButton.querySelector('span');
+          if (label) label.textContent = t("briefRefresh");
+        }
+        if (requestId === portfolioBriefRequestId) renderCompare();
+      }
+    }
+    async function openSourceDocDialog(projectId, relativePath, targetLine = 1) {
+      const requestId = ++sourceDocRequestId;
+      const dialog = $('#sourceDocDialog');
+      const title = $('#sourceDocTitle');
+      const meta = $('#sourceDocMeta');
+      const body = $('#sourceDocBody');
+      const copyButton = $('#sourceDocCopy');
+      activeSourceDocText = "";
+      title.textContent = relativePath;
+      meta.textContent = t("briefSourceDialogLoading");
+      body.innerHTML = `<div class="brief-empty">${escapeHtml(t("briefSourceDialogLoading"))}</div>`;
+      if (copyButton) copyButton.disabled = true;
+      if (!dialog.open) dialog.showModal();
+      try {
+        const payload = await apiRequest(`/api/projects/${encodeURIComponent(projectId)}/source?path=${encodeURIComponent(relativePath)}`);
+        if (requestId !== sourceDocRequestId || !dialog.open) return;
+        activeSourceDocText = payload.content || "";
+        if (copyButton) copyButton.disabled = !activeSourceDocText;
+        const lineText = `${payload.lineCount} ${t("briefSourceLines")}${targetLine > 1 ? ` · L${targetLine}` : ""}${payload.truncated ? ` · ${t("briefSourceDialogTruncated")}` : ""}`;
+        meta.textContent = `${PROJECTS[projectId]?.name || projectId} · ${lineText}`;
+        const lines = activeSourceDocText.split(/\r?\n/);
+        body.innerHTML = lines.map((line, idx) => {
+          const lineNo = idx + 1;
+          return `<div class="source-line${lineNo === targetLine ? " is-target" : ""}" data-source-line="${lineNo}"><span class="source-line-no">${lineNo}</span><span class="source-line-text">${escapeHtml(line || " ")}</span></div>`;
+        }).join("");
+        const targetRow = body.querySelector(`[data-source-line="${targetLine}"]`);
+        if (targetRow) requestAnimationFrame(() => targetRow.scrollIntoView({ block: "center" }));
+      } catch (error) {
+        if (requestId !== sourceDocRequestId || !dialog.open) return;
+        meta.textContent = t("briefSourceDialogError");
+        body.innerHTML = `<div class="brief-empty">${escapeHtml(t("briefSourceDialogError"))}<br><code>${escapeHtml(error.message)}</code></div>`;
+      }
+    }
+    function renderCompareBriefs(projects) {
+      const grid = $('#compareBriefGrid');
+      const limitsEl = $('#compareBriefLimits');
+      if (!grid || !limitsEl) return;
+      if (!projects.length) {
+        grid.innerHTML = `<div class="brief-empty">${escapeHtml(t("briefNoProjects"))}</div>`;
+        limitsEl.hidden = true;
+        return;
+      }
+      if (portfolioBriefState.status === "loading") {
+        grid.innerHTML = `<div class="brief-empty">${escapeHtml(t("briefLoading"))}</div>`;
+        limitsEl.hidden = true;
+        return;
+      }
+      if (portfolioBriefState.status === "error") {
+        grid.innerHTML = `<div class="brief-empty">${escapeHtml(t("briefLoadError"))}: <code>${escapeHtml(portfolioBriefState.error)}</code></div>`;
+        limitsEl.hidden = true;
+        return;
+      }
+      const selectedBriefs = portfolioBriefState.projects.filter(brief => compareSelection.has(brief.projectId));
+      if (!selectedBriefs.length) {
+        grid.innerHTML = `<div class="brief-empty">${escapeHtml(t("briefEmptySelection"))}</div>`;
+        limitsEl.hidden = true;
+        return;
+      }
+      grid.innerHTML = selectedBriefs.map(brief => {
+        const stepsMarkup = brief.steps?.length
+          ? `<div class="brief-steps">${brief.steps.map((step, index) => `${index > 0 ? '<span class="brief-step-arrow" aria-hidden="true">→</span>' : ""}<span class="brief-step${step.highlight ? " is-highlight" : ""}"${step.detail ? ` title="${escapeHtml(step.detail)}"` : ""}>${escapeHtml(step.label)}</span>`).join("")}</div>`
+          : "";
+        const substatusMarkup = brief.substatus ? `<p class="brief-substatus">${escapeHtml(brief.substatus)}</p>` : "";
+        const decisionsSuffix = brief.pendingDecisionsCount > 0 ? ` · ${brief.pendingDecisionsCount} ${t("briefPendingDecisions")}` : "";
+        const sourceLine = brief.source.line > 1 ? `:L${brief.source.line}` : "";
+        const openSourceButton = brief.readStatus !== "unreadable"
+          ? `<button class="text-button" type="button" data-brief-source="${escapeHtml(brief.projectId)}" data-brief-path="${escapeHtml(brief.source.path)}" data-brief-line="${brief.source.line}">${escapeHtml(t("briefOpenSource"))}</button>`
+          : "";
+        return `<article class="brief-card${brief.connectionState !== "ready" ? " is-stale" : ""}" data-brief-card="${escapeHtml(brief.projectId)}"><header class="brief-card-head"><div class="brief-card-identity"><span class="brief-avatar">${escapeHtml(brief.monogram)}</span><div class="brief-card-copy"><h2 class="brief-card-title">${escapeHtml(brief.displayName)}</h2><span class="brief-card-meta">${escapeHtml(brief.repoLabel)} · ${escapeHtml(brief.branch)} · ${escapeHtml(brief.commit.slice(0, 7))} · ${escapeHtml(briefReadLabel(brief.readStatus))}${escapeHtml(decisionsSuffix)}</span></div></div><span class="brief-badge is-${escapeHtml(brief.statusKind)}">${escapeHtml(briefStatusLabel(brief.statusKind))}</span></header><h3 class="brief-headline">${escapeHtml(brief.headline)}</h3>${substatusMarkup}<p class="brief-summary">${escapeHtml(brief.summary)}</p>${stepsMarkup}<footer class="brief-card-foot"><span class="brief-source-tag"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><code>${escapeHtml(brief.source.path)}${escapeHtml(sourceLine)}</code></span><div class="brief-actions"><button class="text-button" type="button" data-brief-copy="${escapeHtml(brief.projectId)}">${escapeHtml(t("briefCopyAction"))}</button>${openSourceButton}<button class="text-button primary" type="button" data-project-open="${escapeHtml(brief.projectId)}" data-open-view="overview">${escapeHtml(t("briefWorkspace"))}</button></div></footer></article>`;
+      }).join("");
+      const seenLimits = new Set();
+      const limitItems = [];
+      for (const brief of selectedBriefs) {
+        for (const limitation of (brief.limitations || [])) {
+          const dedupeKey = `${brief.displayName}:${limitation.code}`;
+          if (seenLimits.has(dedupeKey)) continue;
+          seenLimits.add(dedupeKey);
+          const text = language === "tr" ? limitation.tr : limitation.en;
+          limitItems.push(`<li><strong>${escapeHtml(brief.displayName)}:</strong> ${escapeHtml(text)}</li>`);
+        }
+      }
+      if (limitItems.length) {
+        limitsEl.hidden = false;
+        limitsEl.innerHTML = `<div class="brief-limits-head"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><span>${escapeHtml(t("briefLimitsTitle"))}</span></div><ul class="brief-limits-list">${limitItems.join("")}</ul>`;
+      } else {
+        limitsEl.hidden = true;
+        limitsEl.innerHTML = "";
+      }
+    }
     function renderCompare() {
       const projects = Object.values(PROJECTS);
       $('#compareControls').innerHTML = projects.map(project => `<button class="compare-chip" type="button" data-compare-project="${escapeHtml(project.id)}" aria-pressed="${compareSelection.has(project.id)}"><span class="status-mark ${project.locked ? "blocked" : project.planMode === "live" ? "done" : "progress"}"></span>${escapeHtml(project.name)}</button>`).join("");
+      $('#compareModeBrief')?.setAttribute("aria-pressed", String(compareMode === "brief"));
+      $('#compareModeTable')?.setAttribute("aria-pressed", String(compareMode === "table"));
+      if ($('#compareBriefPanel')) $('#compareBriefPanel').hidden = compareMode !== "brief";
+      if ($('#compareTablePanel')) $('#compareTablePanel').hidden = compareMode !== "table";
+      renderCompareBriefs(projects);
       const selected = projects.filter(project => compareSelection.has(project.id));
       $('#compareBodyRows').innerHTML = selected.length >= 2 ? selected.map(project => `<tr><td class="compare-project-cell" data-label="${t("project")}"><span><strong>${escapeHtml(project.name)}</strong><span>${escapeHtml(project.location)}</span></span></td><td data-label="${t("sourceBranch")}"><span>${escapeHtml(sourceModeLabel(project))}<br><code>${escapeHtml(project.branch)}</code></span></td><td data-label="${t("connection")}"><span><span class="source-state ${projectStateClass(project)}">${escapeHtml(connectionLabel(project))}</span></span></td><td data-label="${t("planCoverage")}"><span>${escapeHtml(localized(project.planSummary))}</span></td><td data-label="${t("lastIndex")}"><span>${escapeHtml(localized(project.lastIndex))}</span></td><td data-label="${t("nextAction")}"><span><button class="text-button" type="button" data-project-open="${escapeHtml(project.id)}">${escapeHtml(projectActionLabel(project))}</button></span></td></tr>`).join("") : `<tr><td colspan="6">${language === "tr" ? "Karşılaştırmak için en az iki proje seçin." : "Select at least two projects to compare."}</td></tr>`;
     }
@@ -1619,7 +2011,116 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       if (!phaseGroups.length) { $('#timelineContent').innerHTML = `<div class="empty-state"><h2>${language === "tr" ? "İzlenebilir faz bulunamadı" : "No traceable phases found"}</h2><p>${language === "tr" ? "Bu proje için plan kaynağı doğrulanmadan zaman çizgisi üretilmez." : "A timeline is not produced until this project's plan source is verified."}</p></div>`; return; }
       $('#timelineContent').innerHTML = phaseGroups.map(group => { const counts = phaseCounts(group.items); const items = group.items.map(item => `<button class="timeline-item" type="button" data-timeline-phase="${escapeHtml(group.id)}"><span class="status-mark ${statusClass(item.status)}"></span><span>${escapeHtml(item.title)}</span></button>`).join(""); return `<article class="timeline-group"><div class="timeline-head"><span class="timeline-name">${escapeHtml(phaseDisplayName(group))}</span><progress class="phase-progress" max="${Math.max(counts.total, 1)}" value="${counts.done}" aria-label="${escapeHtml(phaseDisplayName(group))}"></progress><span class="timeline-count">${counts.done} / ${counts.total}</span></div><div class="timeline-items">${items}</div></article>`; }).join("");
     }
-    function showSection(section) {
+    async function loadWorkspaceSummary() {
+      const projectId = activeProjectId;
+      if (!projectId) return;
+      const requestId = ++workspaceSummaryRequestId;
+      workspaceSummaryState = { projectId, status: "loading", summary: null, error: "" };
+      renderOverviewView();
+      try {
+        const summary = await apiRequest(`/api/projects/${encodeURIComponent(projectId)}/workspace`);
+        if (requestId !== workspaceSummaryRequestId || projectId !== activeProjectId) return;
+        workspaceSummaryState = { projectId, status: "ready", summary, error: "" };
+        for (const card of summary.keyFiles || []) explainedFileCache.set(`${projectId}:${card.path}`, card);
+      } catch (error) {
+        if (requestId !== workspaceSummaryRequestId || projectId !== activeProjectId) return;
+        workspaceSummaryState = { projectId, status: "error", summary: null, error: error.message };
+      }
+      renderOverviewView();
+    }
+    function renderOverviewView() {
+      const container = $('#overviewContent');
+      if (!container) return;
+      const state = workspaceSummaryState && workspaceSummaryState.projectId === activeProjectId ? workspaceSummaryState : null;
+      if (!state || state.status === "loading") {
+        container.innerHTML = `<div class="brief-empty">${escapeHtml(t("overviewLoading"))}</div>`;
+        return;
+      }
+      if (state.status === "error" || !state.summary) {
+        container.innerHTML = `<div class="brief-empty">${escapeHtml(t("overviewLoadError"))}: <code>${escapeHtml(state.error || "")}</code></div>`;
+        return;
+      }
+      const summary = state.summary;
+      const brief = summary.brief;
+      const stepsMarkup = brief.steps?.length
+        ? `<div class="brief-steps">${brief.steps.map((step, index) => `${index > 0 ? '<span class="brief-step-arrow" aria-hidden="true">→</span>' : ""}<span class="brief-step${step.highlight ? " is-highlight" : ""}"${step.detail ? ` title="${escapeHtml(step.detail)}"` : ""}>${escapeHtml(step.label)}</span>`).join("")}</div>`
+        : "";
+      const sourceLine = brief.source.line > 1 ? `:L${brief.source.line}` : "";
+      const openSourceButton = brief.readStatus !== "unreadable"
+        ? `<button class="text-button" type="button" data-overview-source="${escapeHtml(brief.source.path)}" data-overview-line="${brief.source.line}">${escapeHtml(t("briefOpenSource"))}</button>`
+        : "";
+      const heroMarkup = `<article class="overview-hero"><div class="overview-hero-head"><div><p class="eyebrow">${escapeHtml(summary.activePhase?.heading || summary.displayName)}</p><h2 class="brief-headline">${escapeHtml(brief.headline)}</h2>${brief.substatus ? `<p class="brief-substatus">${escapeHtml(brief.substatus)}</p>` : ""}</div><span class="brief-badge is-${escapeHtml(brief.statusKind)}">${escapeHtml(briefStatusLabel(brief.statusKind))}</span></div><p class="brief-summary">${escapeHtml(brief.summary)}</p>${stepsMarkup}<div class="overview-hero-actions"><button class="text-button primary" type="button" data-overview-copy-brief="1">${escapeHtml(t("briefCopyAction"))}</button>${openSourceButton}<button class="text-button" type="button" data-overview-jump-view="map">${escapeHtml(t("overviewOpenMap"))}</button><span class="brief-source-tag"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><code>${escapeHtml(brief.source.path)}${escapeHtml(sourceLine)}</code></span></div></article>`;
+
+      const filesMarkup = summary.keyFiles?.length
+        ? `<div class="overview-file-list">${summary.keyFiles.map(file => {
+          const impactText = file.inboundCount === null
+            ? t("overviewImpactUnmeasured")
+            : file.inboundCount > 0
+              ? `${file.inboundCount} ${t("overviewImpactImporters")}`
+              : t("overviewImpactLeaf");
+          const impactClass = file.inboundCount !== null && file.inboundCount >= 5 ? " is-central" : "";
+          return `<button class="overview-file-row" type="button" data-overview-file="${escapeHtml(file.path)}"><div class="overview-file-top"><span class="overview-file-title">${escapeHtml(localized(file.plainTitle))}</span><span class="overview-impact-chip${impactClass}">${escapeHtml(impactText)}</span></div><span class="overview-file-summary">${escapeHtml(localized(file.plainSummary))}</span><span class="overview-file-meta"><code>${escapeHtml(file.path)}</code>${file.testPaths?.length ? `<span>· ${file.testPaths.length} test</span>` : ""}</span></button>`;
+        }).join("")}</div>`
+        : `<p class="overview-empty-note">${escapeHtml(t("overviewNoFiles"))}</p>`;
+
+      const nextMarkup = summary.nextItems?.length
+        ? `<div class="overview-task-list">${summary.nextItems.map(item => `<div class="overview-task-row"><span class="status-mark ${statusClass(item.status)}"></span><span>${escapeHtml(item.title)}</span><small>L${item.line}</small></div>`).join("")}</div>`
+        : `<p class="overview-empty-note">${escapeHtml(t("overviewNoNextItems"))}</p>`;
+
+      const docsMarkup = summary.relatedDocs?.length
+        ? `<div class="overview-doc-list">${summary.relatedDocs.map(doc => `<button class="overview-doc-row" type="button" data-overview-source="${escapeHtml(doc.path)}" data-overview-line="1"><div class="overview-doc-top"><span class="overview-doc-title">${escapeHtml(doc.title)}</span><span class="overview-impact-chip">${doc.lineCount} ${escapeHtml(t("briefSourceLines"))}</span></div>${doc.summary ? `<span class="overview-doc-summary">${escapeHtml(doc.summary)}</span>` : ""}<span class="overview-file-meta"><code>${escapeHtml(doc.path)}</code></span></button>`).join("")}</div>`
+        : `<p class="overview-empty-note">${escapeHtml(t("overviewNoDocs"))}</p>`;
+
+      const doneMarkup = summary.recentDone?.length
+        ? `<div class="overview-task-list">${summary.recentDone.map(item => `<div class="overview-task-row"><span class="status-mark done"></span><span>${escapeHtml(item.title)}</span><small>L${item.line}</small></div>`).join("")}</div>`
+        : `<p class="overview-empty-note">${escapeHtml(t("overviewNoRecentDone"))}</p>`;
+
+      const ownershipRows = summary.ownership?.entries?.length
+        ? `<div class="overview-owner-list">${summary.ownership.entries.map(entry => `<div class="overview-owner-row"><strong>${escapeHtml(entry.owner)}</strong><code>${escapeHtml(entry.scope)}</code>${entry.note ? `<span>${escapeHtml(entry.note)}</span>` : ""}</div>`).join("")}</div>`
+        : "";
+      const ownershipSourceBtn = summary.ownership?.sourcePath
+        ? `<button class="text-button" type="button" data-overview-source="${escapeHtml(summary.ownership.sourcePath)}" data-overview-line="1">${escapeHtml(t("briefOpenSource"))}</button>`
+        : "";
+      const limitsMarkup = summary.limitations?.length
+        ? `<section class="brief-limits"><div class="brief-limits-head"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><span>${escapeHtml(t("briefLimitsTitle"))}</span></div><ul class="brief-limits-list">${summary.limitations.map(lim => `<li>${escapeHtml(language === "tr" ? lim.tr : lim.en)}</li>`).join("")}</ul></section>`
+        : "";
+
+      container.innerHTML = `${heroMarkup}<div class="overview-grid"><div class="overview-col"><section class="overview-section"><div class="overview-section-head"><h2>${escapeHtml(t("overviewKeyFiles"))}</h2><span>${summary.keyFiles?.length || 0}</span></div><p class="overview-section-hint">${escapeHtml(t("overviewKeyFilesHint"))}</p>${filesMarkup}</section><section class="overview-section"><div class="overview-section-head"><h2>${escapeHtml(t("overviewNextItems"))}</h2><span>${summary.activePhase ? `${summary.activePhase.doneCount}/${summary.activePhase.totalCount}` : ""}</span></div>${nextMarkup}</section></div><div class="overview-col"><section class="overview-section"><div class="overview-section-head"><h2>${escapeHtml(t("overviewRelatedDocs"))}</h2><span>${summary.relatedDocs?.length || 0}</span></div>${docsMarkup}</section><section class="overview-section"><div class="overview-section-head"><h2>${escapeHtml(t("overviewRecentDone"))}</h2><span>${summary.recentDone?.length || 0}</span></div>${doneMarkup}</section><section class="overview-section"><div class="overview-section-head"><h2>${escapeHtml(t("overviewOwnershipTitle"))}</h2>${ownershipSourceBtn}</div>${ownershipRows}<p class="overview-empty-note">${escapeHtml(localized(summary.ownership.note))}</p></section></div></div>${limitsMarkup}`;
+    }
+    function renderFileCardInspector(card) {
+      if (!card) return;
+      selectedNode = { id: card.path, type: "file-card" };
+      const testMarkup = card.testPaths?.length
+        ? `<div class="test-evidence">${card.testPaths.map(path => `<span class="test-chip">${escapeHtml(path)}</span>`).join("")}</div>`
+        : `<p>${escapeHtml(t("noTestMapping"))}</p>`;
+      const symbolsMarkup = card.exportedSymbols?.length
+        ? `<div><strong>${escapeHtml(t("overviewExportedSymbols"))}</strong><div class="overview-symbol-list">${card.exportedSymbols.map(sym => `<span class="overview-symbol-chip">${escapeHtml(sym)}</span>`).join("")}</div></div>`
+        : "";
+      const readButton = card.canOpenSource
+        ? `<button class="text-button primary" type="button" data-overview-source="${escapeHtml(card.path)}" data-overview-line="1">${escapeHtml(t("overviewReadFile"))}</button>`
+        : "";
+      const mapButton = card.nodeId
+        ? `<button class="text-button" type="button" data-node-jump="${escapeHtml(card.nodeId)}">${escapeHtml(t("openMappedNode"))}</button>`
+        : "";
+      $('#inspectorBody').innerHTML = `<div class="detail-title">${escapeHtml(localized(card.plainTitle))}</div><div class="detail-path">${escapeHtml(card.path)}</div><section class="detail-section"><h3>${escapeHtml(t("overviewFileWhat"))}</h3><p>${escapeHtml(localized(card.plainSummary))}</p></section><section class="detail-section"><h3>${escapeHtml(t("overviewFileImpact"))}</h3><p>${escapeHtml(localized(card.impactNote))}</p></section><section class="detail-section"><h3>${escapeHtml(t("testEvidence"))}</h3>${testMarkup}</section><details class="overview-tech-details"><summary>${escapeHtml(t("overviewTechDetails"))}</summary><div class="overview-tech-body"><div><code>${escapeHtml(card.path)}</code>${card.lineCount ? ` · ${card.lineCount} ${escapeHtml(t("briefSourceLines"))}` : ""}</div>${card.phaseHeading ? `<div>${escapeHtml(t("phase"))}: ${escapeHtml(card.phaseHeading)}</div>` : ""}${symbolsMarkup}</div></details><div class="overview-inspector-actions">${readButton}${mapButton}</div>`;
+      openInspector();
+    }
+    async function explainAndOpenFile(relativePath) {
+      const projectId = activeProjectId;
+      if (!projectId || !relativePath) return;
+      const cacheKey = `${projectId}:${relativePath}`;
+      const cached = explainedFileCache.get(cacheKey);
+      if (cached) { renderFileCardInspector(cached); return; }
+      try {
+        const card = await apiRequest(`/api/projects/${encodeURIComponent(projectId)}/explain?path=${encodeURIComponent(relativePath)}`);
+        if (projectId !== activeProjectId) return;
+        explainedFileCache.set(cacheKey, card);
+        renderFileCardInspector(card);
+      } catch (error) {
+        showToast(`${t("overviewExplainError")}: ${error.message}`);
+      }
+    }
+    function showSection(section, options = {}) {
       if (section === "workspace" && activeProject().locked) { section = "projects"; showToast(language === "tr" ? "Bu proje için GitHub yetkisi doğrulanmadan çalışma alanı açılamaz." : "Verify GitHub access before opening this workspace."); }
       activeSection = section;
       $('#projectsScreen').hidden = section !== "projects";
@@ -1627,8 +2128,11 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       $('#compareScreen').hidden = section !== "compare";
       $('#skipLink').setAttribute("href", section === "projects" ? "#projectsScreen" : section === "compare" ? "#compareScreen" : "#workspace");
       $$('.primary-nav-button').forEach(button => { if (button.dataset.section === section) button.setAttribute("aria-current", "page"); else button.removeAttribute("aria-current"); });
-      if (section === "compare") renderCompare();
-      if (section === "workspace") { renderGraph(); showView(activeView); }
+      if (section === "compare") { renderCompare(); void loadPortfolioBrief(); }
+      if (section === "workspace" && workspaceNeedsReload) {
+        showView(activeView, { skipFetch: true });
+        void activateProject(activeProjectId, { persist: false });
+      } else if (section === "workspace") { renderGraph(); showView(activeView, { skipFetch: Boolean(options.skipViewFetch) }); }
     }
     async function activateProject(projectId, options = {}) {
       const project = PROJECTS[projectId];
@@ -1638,11 +2142,15 @@ KAPANMIŞ sayılmaz (koşum disiplini).
         catch (error) { showToast(error.message); return; }
       }
       activeProjectId = projectId;
+      workspaceNeedsReload = false;
       resetInspector();
       diagramState = null;
       deltaState = null;
       remapState = null;
       complianceState = null;
+      workspaceSummaryState = null;
+      workspaceSummaryRequestId += 1;
+      explainedFileCache = new Map();
       selectedPhaseItem = null;
       resetDeltaPanel();
       resetRemapPanel();
@@ -1654,7 +2162,20 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       renderProjectChrome(); renderProjectMenu(); renderProjectCatalog(); renderProjectContext(); renderCompare();
       $('#projectMenu').hidden = true; $('#projectSwitcher').setAttribute("aria-expanded", "false");
       await loadPlanData();
+      if (projectId !== activeProjectId) return;
+      if (options.deferAnalysis && activeSection !== "workspace") {
+        workspaceNeedsReload = true;
+        renderPhaseRail();
+        updatePlanSourceLabels();
+        return;
+      }
+      renderPhaseRail();
+      updatePlanSourceLabels();
+      if (options.openView) showView(options.openView, { skipFetch: true });
+      if (options.openWorkspace) showSection("workspace", { skipViewFetch: true });
       await loadDiagramData();
+      if (projectId !== activeProjectId) return;
+      void loadWorkspaceSummary();
       void loadCompliance();
       void loadRemap();
       restoreMapContext();
@@ -1662,7 +2183,6 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       updatePlanSourceLabels();
       renderGraph();
       if (selectedNode && selectedNode.type !== "phase") renderInspector(selectedNode.id, selectedNode.type);
-      if (options.openWorkspace) showSection("workspace");
     }
     function phaseIdFromHeading(heading, index) {
       const match = /^Dilim\s+([0-9]+(?:\.[0-9]+)?)/i.exec(heading);
@@ -1879,12 +2399,13 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       renderProjectChrome(); renderProjectMenu(); renderProjectCatalog(); renderProjectContext(); renderCompare();
       updateViewCopy();
       renderGraph();
+      renderOverviewView();
       renderDeltaView();
       renderComplianceView();
       renderRemapPanel();
       paintCachedDeltaCards();
       if (phaseGroups.length) { renderPhaseRail(); updatePlanSourceLabels(); renderTimeline(); }
-      if (selectedNode) selectedNode.type === "phase" ? renderPhaseInspector(selectedNode.id) : selectedNode.type === "compliance-record" ? renderComplianceInspector("record", selectedNode.id) : renderInspector(selectedNode.id, selectedNode.type);
+      if (selectedNode) selectedNode.type === "phase" ? renderPhaseInspector(selectedNode.id) : selectedNode.type === "file-card" ? renderFileCardInspector(explainedFileCache.get(`${activeProjectId}:${selectedNode.id}`)) : selectedNode.type === "compliance-record" ? renderComplianceInspector("record", selectedNode.id) : renderInspector(selectedNode.id, selectedNode.type);
       else renderEmptyInspector();
       if (window.matchMedia("(max-width: 1199px)").matches && !narrowInspectorWasOpen) closeInspector();
       if ($('#connectDialog').open) renderConnectDialog();
@@ -1895,6 +2416,10 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       $$('.view-tab').forEach(tab => { const isActive = tab.dataset.view === view; tab.setAttribute("aria-selected", String(isActive)); tab.tabIndex = isActive ? 0 : -1; });
       $$('.view-panel').forEach(panel => { panel.hidden = panel.id !== `view-${view}`; });
       updateViewCopy();
+      if (view === "overview") {
+        if (!options.skipFetch && (!workspaceSummaryState || workspaceSummaryState.projectId !== activeProjectId)) void loadWorkspaceSummary();
+        else renderOverviewView();
+      }
       if (options.focusTab) $(`#tab-${view}`).focus();
     }
     function setPhaseFilter(phase, announce = false) {
@@ -1943,13 +2468,16 @@ KAPANMIŞ sayılmaz (koşum disiplini).
     function activeDiagram() { return diagramState && diagramState.projectId === activeProjectId && diagramState.measurable ? diagramState : null; }
     async function loadDiagramData() {
       const projectId = activeProjectId;
+      diagramState = { loading: true, measurable: false, projectId, reason: "" };
+      renderGraph();
       try {
         const payload = await apiRequest(`/api/projects/${encodeURIComponent(projectId)}/diagram`);
+        if (projectId !== activeProjectId) return;
         diagramState = payload && payload.measurable
-          ? { measurable: true, projectId, receipt: payload.receipt, mermaid: payload.mermaid, fileLinkBase: payload.fileLinkBase || null }
-          : { measurable: false, projectId, reason: (payload && payload.reason) || "" };
+          ? { loading: false, measurable: true, projectId, receipt: payload.receipt, mermaid: payload.mermaid, fileLinkBase: payload.fileLinkBase || null }
+          : { loading: false, measurable: false, projectId, reason: (payload && payload.reason) || "" };
       } catch (error) {
-        diagramState = { measurable: false, projectId, reason: error.message };
+        if (projectId === activeProjectId) diagramState = { loading: false, measurable: false, projectId, reason: error.message };
       }
     }
     function activeDelta() { return deltaState && deltaState.projectId === activeProjectId && deltaState.status !== "loading" ? deltaState : null; }
@@ -2089,7 +2617,7 @@ KAPANMIŞ sayılmaz (koşum disiplini).
         // HTTP hatası: örnek veri gösterilmez; önceki dürüst durum korunur, yoksa dürüst hata durumu.
         const kept = remapState && remapState.projectId === projectId && remapState.status !== "error" ? remapState : null;
         remapState = kept || { projectId, status: "error" };
-        showToast(`${t("remapLoadError")}: ${error.message}`);
+        if (remapPanelOpen) showToast(`${t("remapLoadError")}: ${error.message}`);
       }
       renderRemapPanel();
     }
@@ -2362,6 +2890,11 @@ KAPANMIŞ sayılmaz (koşum disiplini).
           $('#graphLayer').classList.add("is-sample");
           $('#graphNodes').innerHTML = project.nodes.map(node => `<button class="map-node" type="button" data-node="${escapeHtml(node.id)}" data-phase="${escapeHtml(node.phase)}" aria-pressed="false"><span class="sample-label">${escapeHtml(t("sample"))}</span><span class="node-title">${escapeHtml(node.title)}</span><span class="node-path">${escapeHtml(node.path)}</span><span class="node-state"><span class="status-mark ${statusClass(node.status)}"></span><span>${escapeHtml(statusLabel(node.status))}</span></span></button>`).join("");
           $('#graphState').hidden = true;
+        } else if (diagramState?.loading && diagramState.projectId === activeProjectId) {
+          $('#graphLayer').classList.remove("is-sample");
+          $('#graphNodes').innerHTML = "";
+          $('#graphState').innerHTML = `<div class="graph-state-card" data-map-loading="true"><strong>${escapeHtml(t("mapLoading"))}</strong><p>${escapeHtml(t("mapLoadingBody"))}</p></div>`;
+          $('#graphState').hidden = false;
         } else {
           $('#graphLayer').classList.remove("is-sample");
           $('#graphNodes').innerHTML = "";
@@ -2459,9 +2992,16 @@ KAPANMIŞ sayılmaz (koşum disiplini).
         : `<button class="text-button source-disabled" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><span>${escapeHtml(unavailableLabel)}</span></button>`;
       const testEvidence = evidence.testPaths?.length ? `<section class="detail-section"><h3>${t("testEvidence")}</h3><div class="test-evidence">${evidence.testPaths.map(path => `<span class="test-chip">${escapeHtml(path)}</span>`).join("")}</div></section>` : `<section class="detail-section"><h3>${t("testEvidence")}</h3><p>${escapeHtml(t("noTestMapping"))}</p></section>`;
       const receiptLabel = evidence.revisionKind === "working-tree" ? t("workingTreeReceipt") : t("commitReceipt");
-      $('#inspectorBody').innerHTML = `<div class="detail-title">${escapeHtml(node.label)}</div><div class="detail-path">${escapeHtml(evidence.path)}</div><div class="detail-status"><span class="status-mark ${statusClass(status)}"></span>${escapeHtml(statusLabel(status))}</div><section class="detail-section"><h3>${t("evidence")}</h3><p>${escapeHtml(evidenceKindLabel(evidence.evidenceKind))}${evidence.itemStatus ? ` · ${escapeHtml(statusLabel(evidence.itemStatus === "partial" ? "inProgress" : evidence.itemStatus))}` : ""}</p><p>${language === "tr"
+      const cachedExplain = explainedFileCache.get(`${activeProjectId}:${evidence.path}`);
+      const plainSection = cachedExplain
+        ? `<section class="detail-section"><h3>${escapeHtml(t("overviewFileWhat"))}</h3><p><strong>${escapeHtml(localized(cachedExplain.plainTitle))}</strong></p><p>${escapeHtml(localized(cachedExplain.plainSummary))}</p></section>`
+        : "";
+      const localExplainActions = activeProject().sourceType !== "github"
+        ? `<div class="overview-inspector-actions"><button class="text-button" type="button" data-explain-file="${escapeHtml(evidence.path)}">${escapeHtml(t("overviewPlainExplain"))}</button><button class="text-button" type="button" data-overview-source="${escapeHtml(evidence.path)}" data-overview-line="1">${escapeHtml(t("overviewReadFile"))}</button></div>`
+        : "";
+      $('#inspectorBody').innerHTML = `<div class="detail-title">${escapeHtml(node.label)}</div><div class="detail-path">${escapeHtml(evidence.path)}</div><div class="detail-status"><span class="status-mark ${statusClass(status)}"></span>${escapeHtml(statusLabel(status))}</div>${plainSection}<section class="detail-section"><h3>${t("evidence")}</h3><p>${escapeHtml(evidenceKindLabel(evidence.evidenceKind))}${evidence.itemStatus ? ` · ${escapeHtml(statusLabel(evidence.itemStatus === "partial" ? "inProgress" : evidence.itemStatus))}` : ""}</p><p>${language === "tr"
         ? `${measurements.scannedFileCount} ${t("scannedFilesLabel")} · ${measurements.renderedEdgeCount}/${measurements.totalEdgeCount} ${t("measuredEdgesLabel")} · ${measurements.unresolvedCount} ${t("unresolvedImportsLabel")}`
-        : `${measurements.scannedFileCount} ${t("scannedFilesLabel")} · ${measurements.renderedEdgeCount}/${measurements.totalEdgeCount} ${t("measuredEdgesLabel")} · ${measurements.unresolvedCount} ${t("unresolvedImportsLabel")}`}</p></section>${evidence.phaseHeading ? `<section class="detail-section"><h3>${t("phase")}</h3><p>${escapeHtml(evidence.phaseHeading)}</p><p><code>${escapeHtml(evidence.itemId || "")}</code></p></section>` : ""}${testEvidence}<section class="detail-section"><h3>${t("evidenceReceipt")}</h3><p>${escapeHtml(receiptLabel)}</p><p>projectId:<code>${escapeHtml(evidence.projectId)}</code></p><p><code>${escapeHtml(evidence.branch)} · ${escapeHtml(evidence.revision)}</code></p>${evidence.revisionKind === "working-tree" ? `<p>${escapeHtml(t("sourceWorkingTreeNote"))}</p>` : ""}</section>${sourceAction}`;
+        : `${measurements.scannedFileCount} ${t("scannedFilesLabel")} · ${measurements.renderedEdgeCount}/${measurements.totalEdgeCount} ${t("measuredEdgesLabel")} · ${measurements.unresolvedCount} ${t("unresolvedImportsLabel")}`}</p></section>${evidence.phaseHeading ? `<section class="detail-section"><h3>${t("phase")}</h3><p>${escapeHtml(evidence.phaseHeading)}</p><p><code>${escapeHtml(evidence.itemId || "")}</code></p></section>` : ""}${testEvidence}<section class="detail-section"><h3>${t("evidenceReceipt")}</h3><p>${escapeHtml(receiptLabel)}</p><p>projectId:<code>${escapeHtml(evidence.projectId)}</code></p><p><code>${escapeHtml(evidence.branch)} · ${escapeHtml(evidence.revision)}</code></p>${evidence.revisionKind === "working-tree" ? `<p>${escapeHtml(t("sourceWorkingTreeNote"))}</p>` : ""}</section>${localExplainActions}${sourceAction}`;
       openInspector();
     }
     function renderGroupInspector(id) {
@@ -2632,8 +3172,32 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       if (deltaReindexButton) { void reindexProject(deltaReindexButton.dataset.mapReindex, deltaReindexButton); return; }
       const phaseButton = event.target.closest('[data-phase-jump]');
       if (phaseButton) { setPhaseFilter(phaseButton.dataset.phaseJump); return; }
+      const overviewSource = event.target.closest('[data-overview-source]');
+      if (overviewSource) { void openSourceDocDialog(activeProjectId, overviewSource.dataset.overviewSource, Number(overviewSource.dataset.overviewLine) || 1); return; }
+      const explainButton = event.target.closest('[data-explain-file]');
+      if (explainButton) { void explainAndOpenFile(explainButton.dataset.explainFile); return; }
       const nodeButton = event.target.closest('[data-node-jump]');
       if (nodeButton) { showView("map"); selectMapNode(nodeButton.dataset.nodeJump); window.KokpitMapFlow?.focusNode(nodeButton.dataset.nodeJump); }
+    });
+    $('#overviewContent').addEventListener("click", async event => {
+      const copyBtn = event.target.closest('[data-overview-copy-brief]');
+      if (copyBtn) {
+        const md = workspaceSummaryState?.summary?.brief?.sessionBriefMarkdown;
+        if (md) {
+          try { await navigator.clipboard.writeText(md); showToast(t("briefCopiedToast")); }
+          catch (error) { showToast(error.message); }
+        }
+        return;
+      }
+      const sourceBtn = event.target.closest('[data-overview-source]');
+      if (sourceBtn) {
+        void openSourceDocDialog(activeProjectId, sourceBtn.dataset.overviewSource, Number(sourceBtn.dataset.overviewLine) || 1);
+        return;
+      }
+      const jumpView = event.target.closest('[data-overview-jump-view]');
+      if (jumpView) { showView(jumpView.dataset.overviewJumpView); return; }
+      const fileBtn = event.target.closest('[data-overview-file]');
+      if (fileBtn) { void explainAndOpenFile(fileBtn.dataset.overviewFile); }
     });
     $('#graphNodes').addEventListener("click", event => { const button = event.target.closest('.map-node'); if (button) selectMapNode(button.dataset.node); });
     $('#inspectorBody').addEventListener("toggle", event => {
@@ -2738,10 +3302,38 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       }
       const button = event.target.closest('[data-project-open]');
       if (!button) return;
-      await activateProject(button.dataset.projectOpen, { openWorkspace: true });
+      await activateProject(button.dataset.projectOpen, { openWorkspace: true, openView: button.dataset.openView || undefined });
     }
     $('#projectList').addEventListener("click", handleProjectAction);
-    $('#compareScreen').addEventListener("click", event => { const chip = event.target.closest('[data-compare-project]'); if (chip) { const id = chip.dataset.compareProject; compareSelection.has(id) ? compareSelection.delete(id) : compareSelection.add(id); renderCompare(); return; } handleProjectAction(event); });
+    $('#compareScreen').addEventListener("click", async event => {
+      const modeButton = event.target.closest('[data-compare-mode]');
+      if (modeButton) { setCompareMode(modeButton.dataset.compareMode); return; }
+      const chip = event.target.closest('[data-compare-project]');
+      if (chip) { const id = chip.dataset.compareProject; compareSelection.has(id) ? compareSelection.delete(id) : compareSelection.add(id); renderCompare(); return; }
+      const copyBriefButton = event.target.closest('[data-brief-copy]');
+      if (copyBriefButton) {
+        const brief = portfolioBriefState.projects.find(item => item.projectId === copyBriefButton.dataset.briefCopy);
+        if (brief?.sessionBriefMarkdown) {
+          try { await navigator.clipboard.writeText(brief.sessionBriefMarkdown); showToast(t("briefCopiedToast")); }
+          catch (error) { showToast(error.message); }
+        }
+        return;
+      }
+      const sourceButton = event.target.closest('[data-brief-source]');
+      if (sourceButton) {
+        void openSourceDocDialog(sourceButton.dataset.briefSource, sourceButton.dataset.briefPath, Number(sourceButton.dataset.briefLine) || 1);
+        return;
+      }
+      handleProjectAction(event);
+    });
+    $('#refreshBriefs').addEventListener("click", () => { void loadPortfolioBrief({ refresh: true }); });
+    $('#sourceDocClose').addEventListener("click", () => $('#sourceDocDialog').close());
+    $('#sourceDocDialog').addEventListener("click", event => { if (event.target === $('#sourceDocDialog')) $('#sourceDocDialog').close(); });
+    $('#sourceDocCopy').addEventListener("click", async () => {
+      if (!activeSourceDocText) return;
+      try { await navigator.clipboard.writeText(activeSourceDocText); showToast(t("briefSourceDialogCopied")); }
+      catch (error) { showToast(error.message); }
+    });
     $('#addProject').addEventListener("click", () => openConnectDialog());
     $('#refreshCatalog').addEventListener("click", async () => {
       try { await loadProjectRegistry({ preferredId: activeProjectId }); showToast(language === "tr" ? "Kalıcı proje kayıtları diskten yenilendi." : "Persistent project records reloaded from disk."); }
@@ -2757,16 +3349,16 @@ KAPANMIŞ sayılmaz (koşum disiplini).
     $('#inspectorToggle').addEventListener("click", toggleInspector); $('#inspectorClose').addEventListener("click", closeInspector); $('#inspectorScrim').addEventListener("click", closeInspector);
     $('#graphState').addEventListener("click", event => { const button = event.target.closest('[data-map-reindex]'); if (button) void reindexProject(button.dataset.mapReindex, button); });
     $('#resetPhase').addEventListener("click", () => setPhaseFilter("all", true)); $('#zoomIn').addEventListener("click", () => setZoom(zoomLevel + .1)); $('#zoomOut').addEventListener("click", () => setZoom(zoomLevel - .1)); $('#zoomFit').addEventListener("click", () => { zoomLevel = 1; window.KokpitMapFlow?.fitView(); });
-    document.addEventListener("keydown", event => { const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName); if (event.key === "Tab" && document.body.classList.contains("inspector-open")) { const focusable = $$('button:not(:disabled), a[href], summary, [tabindex]:not([tabindex="-1"])', $('#inspector')).filter(element => !element.hidden); const first = focusable[0]; const last = focusable.at(-1); if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); } } if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); openCommand(); return; } if (event.key === "/" && !isTyping) { event.preventDefault(); if (activeSection === "workspace" && activeView === "map") $('#mapSearch').focus(); else openCommand(); return; } if (!isTyping && ['1', '2', '3', '4'].includes(event.key)) { showSection("workspace"); showView(['map', 'timeline', 'delta', 'compliance'][Number(event.key) - 1]); } if (event.key === "Escape") { if (document.body.classList.contains("inspector-open")) closeInspector(); else if (remapPanelOpen) { toggleRemapPanel(false); $('#remapToggle')?.focus(); } } });
+    document.addEventListener("keydown", event => { const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName); if (event.key === "Tab" && document.body.classList.contains("inspector-open")) { const focusable = $$('button:not(:disabled), a[href], summary, [tabindex]:not([tabindex="-1"])', $('#inspector')).filter(element => !element.hidden); const first = focusable[0]; const last = focusable.at(-1); if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); } } if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") { event.preventDefault(); openCommand(); return; } if (event.key === "/" && !isTyping) { event.preventDefault(); if (activeSection === "workspace" && activeView === "map") $('#mapSearch').focus(); else openCommand(); return; } if (!isTyping && ['0', '1', '2', '3', '4'].includes(event.key)) { showSection("workspace"); showView(['overview', 'map', 'timeline', 'delta', 'compliance'][Number(event.key)]); } if (event.key === "Escape") { if (document.body.classList.contains("inspector-open")) closeInspector(); else if (remapPanelOpen) { toggleRemapPanel(false); $('#remapToggle')?.focus(); } } });
     async function initializeApp() {
       document.body.dataset.appReady = "loading";
       setTheme(localStorage.getItem("kokpit-theme") || "dark");
       try {
         await loadMapRuntime();
-        await loadProjectRegistry();
+        await loadProjectRegistry({ deferAnalysis: true });
         applyLanguage(language);
         showView("map");
-        showSection("projects");
+        if (activeSection === "projects") showSection("projects");
         document.body.dataset.appReady = "true";
       } catch (error) {
         document.body.dataset.appReady = "error";

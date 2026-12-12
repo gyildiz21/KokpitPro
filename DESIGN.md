@@ -101,3 +101,25 @@ açacak şekilde tasarlanır (yazma izni ayrı GO konusu).
    dosyalarını, `scannedFiles` import taramasının tüm dosyalarını,
    `excludedFiles` ise test/fixture/generated olarak analiz dışı bırakılanları
    sayar.
+
+## D8 · Açıklanabilir kanıt ve AI yorum sınırı (bağlayıcı karar, 2026-08-31)
+
+1. **Kokpit'in kullanıcı sonucu yalnız tespit değildir:** her faz, Uyum ve
+   Delta kaydı `Ne oldu? → Neden önemli? → Önerilen eylem → Nasıl doğrularım?`
+   zincirini tamamlar. Dosya yolu, kural kimliği ve reason code ilk bilgi
+   katmanı değildir; açılır teknik kanıttır.
+2. **Deterministik açıklama zorunlu tabandır.** Kural ve ölçemezlik nedenleri
+   TR/EN katalogla açıklanır; ürünün anlaşılabilirliği AI sağlayıcısına, ağa
+   veya ücretli çağrıya bağlı olamaz.
+3. **AI yalnız ayrı yorum katmanıdır:** repo bazlı açık opt-in ister, sunucu
+   tarafında çalışır ve görünür `AI YORUMU` etiketiyle kaynak revision,
+   sağlayıcı/model, üretim zamanı ve sınır taşır. Revizyon değişince bayattır;
+   sağlayıcı hatasında deterministik açıklama korunur.
+4. AI ölçülmüş düğüm/kenarı, ciddiyeti, ihlal durumunu, Delta modunu veya kabul
+   sonucunu değiştiremez; kayıt kapatamaz, çelişkiyi doğrulayamaz ve otomatik
+   kod değişikliği başlatamaz. Olası yol/çözüm yalnız `ÖNERİ / PROPOSED`'dur.
+5. Uyum tekrarları kullanıcı için gruplanabilir; ölçülmüş tekil kayıt sayısı ve
+   kanıt zinciri değişmez. Karar adayı gerçek kabul değildir ve insan onayı
+   olmadan açık çelişkiye dönüşmez.
+6. Görünüm ve denetçi tek bağlam taşır. Zaman/Uyum/Delta geçişinde önceki
+   yüzeyin ilgisiz kaydı korunmaz; yeni yüzeyle eşleşir veya güvenli sıfırlanır.

@@ -499,6 +499,67 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       `npm audit --omit=dev` (**0 açık**) doğrulandı. Bunlar dış GitHub App
       kurulumu veya gerçek çelişki korpusu kabulünün yerine geçmez.
 
+## Dilim 5.2 · Gerçek Korpus Karar Bütünlüğü ve Açıklanabilir Kokpit
+
+> **Patron kararı (2026-08-31):** hedef kullanıcı akışı kabul edildi:
+> **tespit → anlama → eylem → yeniden ölçüm/doğrulama**. Bu kayıt uygulama
+> kapanışı değildir. DESIGN D5'in 2. maddesindeki SaaS/şema sınırıyla ürün
+> fazı `Dilim 5.2` birbirine karıştırılmaz.
+
+- [x] **Sözleşme ve zaman görünümü kaydı:** `UI-SPEC.md` v1.2 §10.9 ve
+      `DESIGN.md` D8 bağlayıcı hâle getirildi; PLAN'da ayrı Dilim 5.2 grubu,
+      TR/EN zaman görünümü kimliği ve Dilim 5/5.2 ayrım nöbetçisi eklendi.
+- [ ] **Gerçek korpus çelişki motoru:** tarih/genel tokenları konu kanıtı
+      sayma; cümle/madde düzeyinde sınırlama↔genişletme yönünü ve karar akışı
+      kimliğini doğrula; MethodLogos koşumunda ham/elenen/insan-doğrulanan aday
+      sayılarını kapsam ve truncation gerekçeleriyle raporla. Aday uydurma.
+- [ ] **`ExplanationEnvelope v1` sözleşmesi:** ölçüm IR'ından ayrı `.strict()`
+      açıklama projection'ı; `sourceRevision`, konu kimliği, anlam, etki,
+      eylem, doğrulama, kanıt, köken ve sınır alanlarını dondur.
+- [ ] **Deterministik TR/EN açıklama kataloğu:** başlangıç Uyum kuralları,
+      senkron near-miss nedenleri ve Delta ölçemezlik kodları AI kapalıyken
+      `Ne oldu / Neden önemli / Önerilen eylem / Nasıl doğrularım` üretir.
+- [ ] **Açıklanabilir Uyum kuyruğu:** aynı kural+kapsam tekrarlarını tekil
+      toplamı bozmadan grupla; kullanıcı dilini ilk katmana, dosya/satır,
+      teknik mesaj ve rule code'u açılır teknik kanıta taşı.
+- [ ] **Eyleme dönük Delta ve bağlam izolasyonu:** ölçülmüş/ölçülemeyen canlı
+      maddelerde doğru neden ve güvenli eylemi göster; `stale-receipt` ile
+      `no-local-checkout` eylemlerini ayır; görünüm değişiminde ilgisiz denetçiyi
+      eşleştir veya sıfırla.
+- [ ] **Opsiyonel AI yorumu:** repo-bazlı açık opt-in + sunucu/env sınırı;
+      görünür `AI YORUMU`, sağlayıcı/model/revizyon/zaman/sınır provenance'ı;
+      provider hatasında deterministik fallback. Ölçüm, ciddiyet, durum,
+      Delta veya kabul mutasyonu ve otomatik kod değişikliği YASAK.
+- [ ] **Gerçek-server ve bağımsız kabul:** AI kapalı/açık/hata, Uyum grubu,
+      Delta measured/no-mapping/stale/no-local-checkout, Dilim 5.2 Zaman,
+      TR/EN, klavye ve 1440/1024/768 senaryolarını doğrula; bağımsız denetçi
+      `APPROVE`, `APPROVE_WITH_OPEN_EXTERNAL_GATE` veya `REJECT` versin.
+
+- **Kabul:** teknik uygulama ve hermetik kapılar yeşilse
+  `TECHNICALLY_HARDENED`; aynı doğrulanmış gerçek korpusta insanın doğruladığı
+  karar/otorite çifti varsa `REAL_CORPUS_ACCEPTED`. Gerçek aday yoksa
+  `REAL_CORPUS_ACCEPTANCE_OPEN` kalır; fixture, genel-token eşleşmesi veya AI
+  yorumu kabul kanıtı değildir.
+
+## Aşama 1A · Yönetim özeti ve harita önbelleği
+
+- [x] 2026-12-12 · Portföy açılışı ve seçili belgelerin yenilenmesi harita taramasından ayrıldı.
+  Durum tablosundaki açık kabul satırı, tarihli kayıtlardaki açık iş sırası ve kaynak erişimi
+  için regresyon testleri eklendi. Tarama sırasında revizyon değişirse sonuç önbelleğe girmez;
+  eşzamanlı soğuk taramalar tek uçuşta (singleflight) birleştirilir.
+  Kanıtlar `kokpit/brief/__tests__/brief.test.ts`, `kokpit/importgraph/__tests__/cache.test.ts`
+  ve `e2e/stage-1a-portfolio.spec.ts`. Yerel belge bilgisi test veya yayın kabulü sayılmaz.
+
+## Aşama 1B · Çalışma alanı görev özeti ve anlaşılır dosya kartları
+
+- [x] 2026-12-12 · Çalışma alanına `Görev özeti` sekmesi, deterministik sade dil dosya
+  açıklayıcısı (`/api/projects/:id/workspace`, `/api/projects/:id/explain`), salt-okunur
+  `.agents/dosya-sahipligi.md` okuyucusu ve anında ekran geçişli yükleme durumu eklendi.
+  Üretim derlemesi (`scripts/build.mjs`) ve tek tık Windows başlatıcıları (`KokpitPro.cmd`,
+  `KokpitPro-Durdur.cmd`, `scripts/windows/`) hazırlandı.
+  Kanıtlar `kokpit/workspace/__tests__/workspace.test.ts`, `kokpit/ui-preview.test.ts` ve
+  `kokpit/server.test.ts`. Canlı ajan koordinasyonu ve görev kilidi Aşama 2 kapsamındadır.
+
 ## Sabit kurallar (bu projede de geçerli)
 
 1. Sahte kapı yok: capability yoksa yüzey çizilmez.
