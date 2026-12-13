@@ -35,7 +35,7 @@ async function runBuild() {
     const serverJsOut = resolve(distDir, 'server.js');
     await build({
         absWorkingDir: ROOT,
-        entryPoints: [resolve(ROOT, 'kokpit', 'server.ts')],
+        entryPoints: ['kokpit/server.ts', 'kokpit/importgraph/scan-worker.ts'],
         bundle: true,
         format: 'esm',
         platform: 'node',
@@ -43,7 +43,8 @@ async function runBuild() {
         packages: 'external',
         sourcemap: true,
         legalComments: 'none',
-        outfile: serverJsOut,
+        outdir: distDir,
+        entryNames: '[name]',
     });
 
     // Keep .mjs alias alongside .js so both Docker/Railway (`dist/server.js`)

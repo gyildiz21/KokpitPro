@@ -8,7 +8,7 @@ import { buildProjectDiagram } from './diagram/diagram-service';
 import { computeDelta } from './delta/compute';
 import { DeltaHistoryStore } from './delta/history';
 import { DeltaResult, type BaseRevision } from './delta/schema';
-import { buildCompliance } from './check/index';
+import { isolatedCompliance as buildCompliance } from './importgraph/isolated';
 import { applyClosures, ComplianceClosureStore } from './check/closures';
 import { ComplianceReport, ClosureRequest, type Violation } from './check/schema';
 import {
@@ -581,7 +581,7 @@ async function api(request: IncomingMessage, response: ServerResponse, url: URL)
     const workspaceMatch = /^\/api\/projects\/([^/]+)\/workspace$/.exec(url.pathname);
     if (request.method === 'GET' && workspaceMatch?.[1]) {
         const project = await refreshProjectFreshness(findProject(decodeURIComponent(workspaceMatch[1])));
-        json(response, 200, await buildWorkspaceSummary(project));
+        json(response, 200, await buildWorkspaceSummary(project, { quick: url.searchParams.get("mode") === "quick" }));
         return true;
     }
     const planMatch = /^\/api\/projects\/([^/]+)\/plan$/.exec(url.pathname);

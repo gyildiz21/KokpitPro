@@ -29,6 +29,7 @@ export const WorkspaceFileCard = z.object({
     inboundCount: z.number().int().nonnegative().nullable(),
     outboundCount: z.number().int().nonnegative().nullable(),
     testPaths: z.array(z.string().min(1)).max(8),
+    testCases: z.array(z.string().min(1)).max(3).optional(),
     phaseHeading: z.string().nullable().default(null),
     lineCount: z.number().int().nonnegative().nullable(),
     canOpenSource: z.boolean(),

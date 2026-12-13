@@ -269,7 +269,7 @@ async function installMocks(page: Page, options: MockOptions = {}): Promise<void
 }
 
 async function openWorkspace(page: Page): Promise<void> {
-    await page.goto('/arayuz-onizleme.html');
+    await page.goto('/arayuz-onizleme.html?section=projects&view=map');
     await expect(page.locator('#activeProjectName')).toHaveText('Mock Proje');
     await page.locator('.primary-nav-button[data-section="workspace"]').click();
     await expect(page.locator('.react-flow')).toBeVisible({ timeout: 30_000 });

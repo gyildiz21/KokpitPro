@@ -40,6 +40,9 @@ export interface ImportScanResult {
 const DEFAULT_EXCLUDED_SEGMENTS = [
     'node_modules',
     '.git',
+    '.worktrees',
+    '.claude/worktrees',
+    '.codex/worktrees',
     '.kokpit',
     '.codex-tmp',
     'dist',
@@ -58,7 +61,7 @@ function globToRegExpSource(glob: string): string {
     return escapeRegExp(glob).replaceAll('\\*\\*', '.*').replaceAll('\\*', '[^/]*');
 }
 
-function buildExcludeRegExpSource(userExclude: readonly string[] | undefined): string {
+export function buildExcludeRegExpSource(userExclude: readonly string[] | undefined): string {
     const segmentAlternatives = DEFAULT_EXCLUDED_SEGMENTS.map(escapeRegExp).join('|');
     const sources = [`(^|/)(${segmentAlternatives})(/|$)`];
     for (const glob of userExclude ?? []) {

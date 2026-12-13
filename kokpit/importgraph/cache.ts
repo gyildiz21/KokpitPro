@@ -1,7 +1,8 @@
 import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { ImportScanResult } from './scan';
-import { scanImportGraph } from './scan';
+import type { scanImportGraph } from './scan';
+import { isolatedScan } from './isolated';
 
 interface CacheEntry {
     key: string;
@@ -34,7 +35,7 @@ function canonicalKey(rootDir: string, revision: string): string {
 export async function scanImportGraphForRevision(
     rootDir: string,
     verifiedRevision: string,
-    scanner: typeof scanImportGraph = scanImportGraph,
+    scanner: typeof scanImportGraph = isolatedScan,
     stillCurrent?: () => Promise<boolean>,
 ): Promise<{ scan: ImportScanResult; cacheHit: boolean }> {
     const key = canonicalKey(rootDir, verifiedRevision);
