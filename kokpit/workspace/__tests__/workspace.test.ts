@@ -137,10 +137,16 @@ describe('kokpit/workspace — deterministic file explainer and task summary', (
         );
         writeFileSync(join(repo, '.env'), 'SECRET_KEY=do-not-read\n', 'utf8');
 
+        writeFileSync(join(repo, 'src', 'core', 'yeni.ts'), 'export const yeni = true;');
+        writeFileSync(join(repo, 'src', 'core', 'yeni.test.ts'), "it('açılış', () => {});");
         git('add', 'PLAN.md', '.agents', 'src');
         git('-c', 'user.name=Kokpit Test', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'init');
 
         const record = await indexLocalProject({ path: repo, planPath: 'PLAN.md', name: 'DemoWS' });
+        const quick = await buildWorkspaceSummary(record, {quick:true});
+        expect(quick.keyFiles.find(f=>f.basename==='yeni.ts')).toMatchObject({
+            testCases:['açılış'], inboundCount:null, outboundCount:null,
+        });
         const summary = await buildWorkspaceSummary(record, { now: () => new Date('2026-12-12T22:00:00.000Z') });
 
         expect(summary.schemaVersion).toBe(1);

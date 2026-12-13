@@ -83,14 +83,15 @@ function posixBasename(path: string): string {
 }
 
 /** Graf-içi çözümlenmiş kenarlardaki derece — düğüm önemi yalnız ölçümden gelir. */
-function intraDegree(path: string, scan: ImportScanResult): number {
-    let degree = 0;
+function intraDegrees(scan: ImportScanResult): Map<string, number> {
+    const degrees = new Map<string, number>();
     for (const edge of scan.edges) {
         if (!edge.resolved || edge.to === null) continue;
         if (isTestPath(edge.from) || isFixturePath(edge.from) || isTestPath(edge.to) || isFixturePath(edge.to)) continue;
-        if (edge.from === path || edge.to === path) degree += 1;
+        degrees.set(edge.from, (degrees.get(edge.from) ?? 0) + 1);
+        if (edge.to !== edge.from) degrees.set(edge.to, (degrees.get(edge.to) ?? 0) + 1);
     }
-    return degree;
+    return degrees;
 }
 
 /**
@@ -140,8 +141,9 @@ export function buildReceiptDiagram(input: ReceiptDiagramInput): ReceiptDiagram 
     // Sessiz uydurma yok; kırpılan düğümler measurements'ta dürüstçe raporlanır.
     const productionNodes = scan.nodes.filter((node) => !isTestPath(node.path) && !isFixturePath(node.path));
     const architectureNodes = productionNodes.length > 0 ? productionNodes : scan.nodes;
+    const degrees = intraDegrees(scan);
     const ranked = architectureNodes
-        .map((node) => ({ path: node.path, degree: intraDegree(node.path, scan) }))
+        .map((node) => ({ path: node.path, degree: degrees.get(node.path) ?? 0 }))
         .sort((left, right) => right.degree - left.degree || compare(left.path, right.path));
     const selectedPaths = ranked.slice(0, MAX_GRAPH_NODES).map((entry) => entry.path);
     const selectedSet = new Set(selectedPaths);

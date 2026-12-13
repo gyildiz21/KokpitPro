@@ -223,7 +223,7 @@ async function dismissModalInspector(page: Page): Promise<void> {
 }
 
 async function openWorkspace(page: Page, projectName: string): Promise<void> {
-    await page.goto('/arayuz-onizleme.html');
+    await page.goto('/arayuz-onizleme.html?section=projects&view=map');
     await expect(page.locator('#activeProjectName')).toHaveText(projectName);
     await page.locator('.primary-nav-button[data-section="workspace"]').click();
     await waitForMap(page);
@@ -438,7 +438,7 @@ test.describe('Dilim 3 delta akışı (hermetik maskeler)', () => {
         await installMocks(page, { deltaSupplier: () => measuredDelta() });
         for (const [width, height] of [[1440, 900], [1024, 768], [768, 1024]] as const) {
             await page.setViewportSize({ width, height });
-            await page.goto('/arayuz-onizleme.html');
+            await page.goto('/arayuz-onizleme.html?section=projects&view=map');
             await expect(page.locator('#activeProjectName')).toHaveText('Mock Proje');
             await page.locator('.primary-nav-button[data-section="workspace"]').click();
             await waitForMap(page);

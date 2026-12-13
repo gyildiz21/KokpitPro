@@ -116,7 +116,7 @@ export async function buildProjectDiagram(input: ProjectDiagramInput): Promise<P
             const cached = await scanImportGraphForRevision(
                 input.sourceRoot,
                 `${before.kind}:${before.revision}`,
-                scanImportGraph,
+                undefined,
                 async () => {
                     const after = await readLocalRevision(root);
                     return after.revision === before.revision && after.branch === before.branch

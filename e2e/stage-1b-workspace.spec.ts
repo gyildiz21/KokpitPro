@@ -1,26 +1,30 @@
 import { expect, test } from '@playwright/test';
 
-test('portfolio opens one real overview and its measured source', async ({ page }) => {
-    let requests = 0;
-    page.on('request', request => {
-        if (request.url().endsWith('/workspace')) requests++;
-    });
+test('task overview opens first, defers analysis, and opens the real source', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', req => requests.push(new URL(req.url()).pathname));
     await page.goto('/arayuz-onizleme.html');
-    await expect(page.locator('body')).toHaveAttribute('data-app-ready', 'true', { timeout: 60000 });
-    await page.locator('[data-section="compare"]').click();
-    const card = page.locator('[data-brief-card]').filter({ hasText: 'KokpitPro' });
-    await card.locator('[data-open-view="overview"]').click();
     const overview = page.locator('#overviewContent');
-    await expect(overview).toBeVisible();
-    const file = overview.locator('[data-overview-file]').first();
-    await expect(file).toBeVisible({ timeout: 60000 });
-    const path = await file.getAttribute('data-overview-file');
-    expect(path).toBeTruthy();
-    await file.click();
-    const inspector = page.locator('#inspectorBody');
-    await expect(inspector).toContainText(path!);
-    await inspector.locator('[data-overview-source]').click();
-    await expect(page.locator('#sourceDocTitle')).toHaveText(path!);
+    await expect(overview.locator('.task-grid')).toBeVisible();
+    await expect(page.locator('#tab-overview')).toHaveAttribute('aria-selected', 'true');
+    expect(requests.filter(path => path.endsWith('/workspace'))).toHaveLength(1);
+    expect(requests.filter(path => /\/(diagram|remap)$/.test(path))).toEqual([]);
+    await overview.locator('[data-task-handoff]').click();
+    await expect(page.locator('#taskDialog')).toContainText('taslak');
+    await page.locator('#taskClose').click();
+    await page.locator('#taskHeader [data-task-section="compare"]').click();
+    const card = page.locator('[data-brief-card]').filter({hasText:'KokpitPro'});
+    await card.locator('[data-open-view="overview"]').click();
+    await expect(overview.locator('.task-grid')).toBeVisible();
+    expect(requests.filter(path => path.endsWith('/workspace'))).toHaveLength(2);
+    await overview.locator('article [data-overview-source]').last().click();
     await expect(page.locator('#sourceDocBody .source-line').first()).toBeVisible();
-    expect(requests).toBe(1);
+    await page.locator('#sourceDocClose').click();
+    await page.setViewportSize({width:390,height:844});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    const diagram = page.waitForRequest('**/diagram');
+    await page.locator('#tab-map').click();
+    await diagram;
+    await page.locator('#tab-overview').click();
+    await expect(overview.locator('.task-grid')).toBeVisible();
 });

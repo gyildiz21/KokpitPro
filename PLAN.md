@@ -674,6 +674,8 @@ KAPANMIŞ sayılmaz (koşum disiplini).
 
 ## Aşama 1B · Çalışma alanı görev özeti ve anlaşılır dosya kartları
 
+- [x] 2026-12-13 · Görev özeti varsayılan giriş. İş sırası, dosya önerileri, kanıt ve sahiplik belgesi üç sütunda. Devir talebi yalnız kopyalanabilir taslak. Harita ayrı süreçte, istek üzerine hesaplanır. 500 ve üzeri JS/TS dosyalı saf JS/TS depolarda Git kapsamı ve TypeScript sözdizimi kullanılır.
+
 - [x] 2026-12-12 · Çalışma alanına `Görev özeti` sekmesi, deterministik sade dil dosya
   açıklayıcısı (`/api/projects/:id/workspace`, `/api/projects/:id/explain`), salt-okunur
   `.agents/dosya-sahipligi.md` okuyucusu ve anında ekran geçişli yükleme durumu eklendi.

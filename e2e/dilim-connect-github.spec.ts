@@ -45,7 +45,7 @@ function registryFixture(records: unknown[]) {
 }
 
 async function openCatalog(page: Page): Promise<void> {
-    await page.goto('/arayuz-onizleme.html');
+    await page.goto('/arayuz-onizleme.html?section=projects&view=map');
     await expect(page.locator('body')).toHaveAttribute('data-app-ready', 'true', { timeout: 90_000 });
 }
 

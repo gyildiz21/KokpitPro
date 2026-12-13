@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 const artifacts = resolve('output', 'playwright');
 
 async function openKokpitWorkspace(page: Page): Promise<void> {
-    await page.goto('/arayuz-onizleme.html');
+    await page.goto('/arayuz-onizleme.html?section=projects&view=map');
     // Katalog satırları ilk kayıt renderında görünür olabilir; uygulama-hazır
     // durumu planı doğrular. Harita çalışma alanına girildiğinde yüklenir.
     await expect(page.locator('body')).toHaveAttribute('data-app-ready', 'true', { timeout: 90_000 });
@@ -201,7 +201,7 @@ test('Dilim 2.3 tek güncellik gerçeği katalog ve diyagramda aynıdır', async
         const diagram = await (await request.get(`/api/projects/${encodeURIComponent(projectId)}/diagram`)).json();
         expect(diagram).toMatchObject({ measurable: false, reason: 'stale-receipt' });
 
-        await page.goto('/arayuz-onizleme.html');
+        await page.goto('/arayuz-onizleme.html?section=projects&view=map');
         const row = page.locator('[data-project-row]').filter({ hasText: projectName });
         await expect(row).toContainText('Bayat indeks');
 

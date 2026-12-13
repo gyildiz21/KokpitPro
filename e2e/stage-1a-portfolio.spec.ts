@@ -5,7 +5,7 @@ test('portfolio opens and refreshes the selected source without starting a map s
     page.on('request', request => {
         if (/\/(diagram|remap)$/.test(request.url())) scans.push(request.url());
     });
-    await page.goto('/arayuz-onizleme.html');
+    await page.goto('/arayuz-onizleme.html?section=projects&view=map');
     await expect(page.locator('body')).toHaveAttribute('data-app-ready', 'true');
     await page.locator('[data-section="compare"]').click();
     const card = page.locator('[data-brief-card]').first();

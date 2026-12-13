@@ -795,6 +795,105 @@
       .statusbar { gap: 8px 14px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+    #overviewContent header, #overviewContent nav, #overviewContent .row, #overviewContent section, #overviewContent button, #overviewContent summary { display:flex;align-items:center;gap:12px }
+    #overviewContent header, #overviewContent nav { padding:0 32px;border-bottom:1px solid var(--line);background:var(--bg-elevated) }
+    #overviewContent header { height:69px;font-size:17px }
+    #overviewContent nav { height:56px;gap:32px;color:var(--text-2) }
+    #overviewContent svg { width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round }
+    #overviewContent small, #overviewContent code, #overviewContent summary { font-size:14px;color:var(--text-2) }
+    #overviewContent .push { margin-left:auto }
+    #overviewContent nav span { display:flex;gap:9px;align-items:center;height:100% }
+    #overviewContent nav span:first-child { color:var(--accent);border-bottom:2px solid }
+    #overviewContent mark, #overviewContent em { color:var(--st-partial);background:var(--st-partial-soft);padding:6px 12px;border-radius:6px;font:600 13px Segoe UI }
+    #overviewContent em { color:var(--accent);background:var(--accent-soft) }
+    #overviewContent .task-grid { display:grid;grid-template-columns:285px 1fr 385px;min-height:797px }
+    #overviewContent aside { padding:30px 22px;background:var(--bg-elevated);border-right:1px solid var(--line) }
+    #overviewContent aside:last-child { border:0;border-left:1px solid var(--line);padding:30px 26px }
+    #overviewContent article { padding:30px 36px }
+    #overviewContent .caption { display:block;font:bold 12px Segoe UI;color:var(--text-2);letter-spacing:1.6px;margin-bottom:17px }
+    #overviewContent h1, #overviewContent h2, #overviewContent h3, #overviewContent p { margin:0 }
+    #overviewContent h1 { font-size:32px;letter-spacing:-1px;margin:13px 0 8px }
+    #overviewContent h2 { font-size:21px;letter-spacing:-.4px }
+    #overviewContent h3 { font-size:17px }
+    #overviewContent p { line-height:1.55;color:var(--text-2);margin:8px 0 0 }
+    #overviewContent article>p { font-size:17px }
+    #overviewContent section { padding:15px 12px;color:var(--text-2);border-radius:8px }
+    #overviewContent section.active { background:var(--accent-soft);color:var(--accent);font-weight:600 }
+    #overviewContent hr { border:none;border-top:1px solid var(--line);margin:26px 0 }
+    #overviewContent .box { border-radius:12px;border:1px solid var(--line);background:var(--surface);margin-top:23px;padding:21px 23px }
+    #overviewContent .warn { background:var(--st-partial-soft);border-color:var(--st-partial-soft) }
+    #overviewContent .warn h3, #overviewContent .gold { color:var(--st-partial) }
+    #overviewContent .blue { color:var(--accent) }
+    #overviewContent .green { color:var(--st-done) }
+    #overviewContent button { background:var(--surface-2);border:1px solid var(--line-strong);color:var(--text);border-radius:8px;justify-content:center;padding:11px 16px;font:bold 14px Segoe UI }
+    #overviewContent .cta { background:var(--accent);color:var(--bg) }
+    #overviewContent .item { padding:15px 0;border-bottom:1px solid var(--line) }
+    #overviewContent .item:last-child { border:0;padding-bottom:0 }
+    #overviewContent .item p { margin:3px 0 0 }
+    #overviewContent .agent { display:grid;grid-template-columns:40px 1fr;gap:12px;margin:22px 0 }
+    #overviewContent .agent b { display:block;font-size:16px }
+    #overviewContent .agent em { height:40px;display:grid;place-content:center;font-size:16px }
+    #overviewContent .agent code { display:block;font-size:12px;margin-top:7px }
+    #overviewContent .agent p { margin-top:5px }
+    #overviewContent aside button { width:100%;margin-top:12px }
+    #overviewContent .foot { font-size:13px;line-height:1.6;color:var(--text-2);margin-top:16px }
+    #overviewContent article .row { gap:10px }
+    #overviewContent .box code { font-size:14px }
+    /* Task workspace */
+    #taskHeader, #taskHelp { display:none }
+    .task-mode :is(.topbar,.primary-nav,.signal-strip,.phase-rail,.view-header,.view-meta,#inspector,#inspectorScrim) { display:none }
+    .task-mode #workspace { display:block; max-width:none; width:100%; border:0 }
+    .task-mode .content-surface { overflow:visible }
+    .task-mode #taskHeader, .task-mode .viewbar { display:flex; align-items:center; gap:12px; padding:0 32px; height:69px; font:17px 'Segoe UI',sans-serif; border-bottom:1px solid var(--line); background:var(--bg-elevated) }
+    .task-mode .viewbar { height:56px; font-size:15px; overflow-x:auto }
+    .task-mode .view-tabs { height:100%; gap:32px }
+    .task-mode .view-tab, .task-mode #taskHelp, #taskHeader button { display:inline-flex; align-items:center; gap:9px; height:100%; font:inherit; background:none; border:0; padding:0; color:var(--text-2); white-space:nowrap }
+    .task-mode .view-tab[aria-selected=true] { color:var(--accent); border-bottom:2px solid; border-radius:0 }
+    .task-mode .view-tab::after { display:none }
+    #taskHeader button:first-child { color:var(--accent); font-weight:bold }
+    #taskHeader button:hover, .task-mode .view-tab:hover, .task-mode #taskHelp:hover { color:var(--accent) }
+    #taskHeader code { font-size:14px; color:var(--text-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+    #taskHeader .push { margin-left:auto; font-size:14px }
+    #overviewContent { display:block; padding:0; max-width:none; background:var(--bg); color:var(--text); font:15px 'Segoe UI',sans-serif; overflow-wrap:anywhere }
+    #overviewContent .task-grid { min-height:calc(100dvh - 125px); grid-template-columns:285px minmax(0,1fr) 385px }
+    #overviewContent :is(.row,.agent)>* { min-width:0 }
+    #overviewContent svg { flex:none }
+    #overviewContent button { cursor:pointer }
+    #overviewContent button:hover { border-color:var(--accent); color:var(--accent) }
+    #overviewContent button.cta:hover { color:var(--bg); opacity:.88 }
+    #overviewContent .pick { display:flex; align-items:center; gap:12px; background:none; border:0; margin:0; justify-content:start; padding:15px 12px; text-align:left; font:inherit; color:var(--text-2) }
+    #overviewContent .pick:is(.active,:hover) { background:var(--accent-soft); color:var(--accent); font-weight:600 }
+    #overviewContent .pick span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+    #overviewContent .item small, #overviewContent article button { flex:none }
+    #overviewContent details { margin-top:12px }
+    #overviewContent summary { cursor:pointer }
+    #overviewContent .agent { text-align:left }
+    #overviewContent .agent em { white-space:nowrap; padding:0 }
+    #overviewContent code,#taskHeader code { background:none; border:none; padding:0 }
+    #taskHeader button[data-task-section]:not(:first-child), #taskHeader button[data-task-language] { font-size:14px }
+    #overviewContent aside>h2 { text-wrap:balance }
+    #overviewContent .box .push button { white-space:nowrap }
+    #overviewContent .row .push { max-width:100% }
+    #overviewContent .agent code { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+    #taskDialog { width:min(92vw,580px); padding:24px; color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:12px }
+    #taskDialog pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:55vh; overflow:auto; font:15px/1.6 'Segoe UI',sans-serif }
+    @media(max-width:1250px) {
+      #overviewContent .task-grid { grid-template-columns:235px minmax(0,1fr) 305px }
+      #overviewContent article { padding:24px }
+      #overviewContent .row { flex-wrap:wrap }
+    }
+    @media(max-width:980px) {
+      #overviewContent .task-grid { display:flex; flex-direction:column }
+      #overviewContent aside { padding:18px }
+      #overviewContent aside:first-child :is(hr,label,p,h2,details) { display:none }
+      #overviewContent aside:first-child { display:flex; overflow:auto; gap:6px }
+      #overviewContent .pick { width:auto; flex:none; max-width:260px }
+      .task-mode #taskHeader,.task-mode .viewbar { padding:0 14px; gap:9px; overflow:auto; white-space:nowrap }
+      .task-mode .view-tabs { gap:18px }
+      #overviewContent article { padding:18px 14px }
+      #overviewContent .box { padding:16px }
+      #overviewContent h1 { font-size:26px }
+    }
   </style>
 </head>
 <body>
@@ -849,14 +948,16 @@
 
     <section class="workspace-screen" id="workspaceScreen" hidden>
 
+    <header id="taskHeader"></header>
     <div class="viewbar">
       <nav class="view-tabs" role="tablist" aria-label="Kokpit görünümleri" data-i18n-aria="viewTabs">
-        <button class="view-tab" id="tab-overview" type="button" role="tab" aria-selected="false" aria-controls="view-overview" data-view="overview" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><span data-i18n="tabOverview">Görev özeti</span></button>
+        <button class="view-tab" id="tab-overview" type="button" role="tab" aria-selected="false" aria-controls="view-overview" data-view="overview" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg><span data-i18n="tabOverview">Görev özeti</span></button>
         <button class="view-tab" id="tab-map" type="button" role="tab" aria-selected="true" aria-controls="view-map" data-view="map"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg><span data-i18n="tabMap">Harita</span></button>
         <button class="view-tab" id="tab-timeline" type="button" role="tab" aria-selected="false" aria-controls="view-timeline" data-view="timeline" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-timeline"></use></svg><span data-i18n="tabTimeline">Zaman</span></button>
         <button class="view-tab" id="tab-delta" type="button" role="tab" aria-selected="false" aria-controls="view-delta" data-view="delta" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-delta"></use></svg><span data-i18n="tabDelta">Delta</span></button>
         <button class="view-tab" id="tab-compliance" type="button" role="tab" aria-selected="false" aria-controls="view-compliance" data-view="compliance" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><span data-i18n="tabCompliance">Uyum</span></button>
       </nav>
+      <button id="taskHelp" type="button">Yardım</button>
       <div class="view-meta"><span data-i18n="planHeaderLabel">PLAN.md kapsamı</span><strong id="planHeaderScope">—</strong></div>
     </div>
 
@@ -930,6 +1031,7 @@
     </section>
   </div>
 
+  <dialog id="taskDialog" aria-labelledby="taskHeading"><h2 id="taskHeading"></h2><pre></pre><button class="text-button primary" id="taskCopy"></button> <button class="text-button" id="taskClose"></button></dialog>
   <dialog id="commandDialog" aria-labelledby="commandTitle"><div class="command-head"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><label class="sr-only" for="commandInput" id="commandTitle" data-i18n="commandTitle">Komut ve arama</label><input id="commandInput" type="search" autocomplete="off" data-i18n-placeholder="commandPlaceholder" placeholder="Görünüm, proje veya faz ara…"><span class="keycap">Esc</span></div><div class="command-list"><button class="command-item" type="button" data-command="section:projects" data-search="projeler projects repo"><svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg><strong data-i18n="projectsNav">Projeler</strong><small>G</small></button><button class="command-item" type="button" data-command="section:compare" data-search="karşılaştır compare"><svg class="icon" aria-hidden="true"><use href="#i-compare"></use></svg><strong data-i18n="compareNav">Karşılaştır</strong><small>C</small></button><button class="command-item" type="button" data-command="view:overview" data-search="görev özeti task overview"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><strong data-i18n="commandOverview">Görev özetini aç</strong><small>0</small></button><button class="command-item" type="button" data-command="view:map" data-search="harita map"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg><strong data-i18n="commandMap">Haritayı aç</strong><small>1</small></button><button class="command-item" type="button" data-command="view:timeline" data-search="zaman timeline"><svg class="icon" aria-hidden="true"><use href="#i-timeline"></use></svg><strong data-i18n="commandTimeline">Zamanı aç</strong><small>2</small></button><button class="command-item" type="button" data-command="view:delta" data-search="delta"><svg class="icon" aria-hidden="true"><use href="#i-delta"></use></svg><strong data-i18n="commandDelta">Delta'yı aç</strong><small>3</small></button><button class="command-item" type="button" data-command="view:compliance" data-search="uyum compliance"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><strong data-i18n="commandCompliance">Uyumu aç</strong><small>4</small></button></div><div class="command-empty" id="commandEmpty" hidden data-i18n="noResults">Sonuç bulunamadı</div><div class="command-foot"><span>↑↓ <span data-i18n="navigate">gezin</span></span><span>Enter <span data-i18n="open">aç</span></span><span>Esc <span data-i18n="close">kapat</span></span></div></dialog>
   <dialog class="connect-dialog" id="connectDialog" aria-labelledby="connectTitle"><header class="connect-head"><div><p class="eyebrow" data-i18n="interactivePreview">Gerçek bağlantı</p><h2 id="connectTitle" data-i18n="connectTitle">Projeyi KokpitPro'ya ekle</h2><p data-i18n="connectIntro">Repo doğrulanır, plan kaynağı gerçek parser ile indekslenir ve kayıt diskte kalıcı tutulur.</p></div><button class="icon-button" id="connectClose" type="button" aria-label="Bağlantı akışını kapat"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></header><div class="connect-steps" id="connectSteps"><span class="connect-step is-current" data-step="1" data-i18n="sourceStep">Kaynak</span><span class="connect-step" data-step="2" data-i18n="verifyStep">Doğrula</span><span class="connect-step" data-step="3" data-i18n="indexStep">İndeksle</span><span class="connect-step" data-step="4" data-i18n="readyStep">Hazır</span></div><div class="connect-body" id="connectBody"></div><div class="connect-foot"><button class="text-button connect-cancel" id="connectCancel" type="button" data-i18n="cancel">İptal</button><button class="text-button" id="connectBack" type="button" data-i18n="back" disabled>Geri</button><button class="text-button primary" id="connectNext" type="button" data-i18n="continue" disabled>Devam</button></div></dialog>
   <dialog class="source-dialog" id="sourceDocDialog" aria-labelledby="sourceDocTitle"><header class="source-dialog-head"><div><h2 id="sourceDocTitle">Belge</h2><p class="source-dialog-meta" id="sourceDocMeta"></p></div><div class="source-dialog-actions"><button class="text-button" id="sourceDocCopy" type="button" data-i18n="briefSourceDialogCopy">Metni kopyala</button><button class="icon-button" id="sourceDocClose" type="button" data-i18n-aria="briefSourceDialogClose" aria-label="Belge önizlemesini kapat"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></div></header><div class="source-dialog-body" id="sourceDocBody"></div></dialog>
@@ -1614,6 +1716,8 @@ KAPANMIŞ sayılmaz (koşum disiplini).
 
 ## Aşama 1B · Çalışma alanı görev özeti ve anlaşılır dosya kartları
 
+- [x] 2026-12-13 · Görev özeti varsayılan giriş. İş sırası, dosya önerileri, kanıt ve sahiplik belgesi üç sütunda. Devir talebi yalnız kopyalanabilir taslak. Harita ayrı süreçte, istek üzerine hesaplanır. 500 ve üzeri JS/TS dosyalı saf JS/TS depolarda Git kapsamı ve TypeScript sözdizimi kullanılır.
+
 - [x] 2026-12-12 · Çalışma alanına `Görev özeti` sekmesi, deterministik sade dil dosya
   açıklayıcısı (`/api/projects/:id/workspace`, `/api/projects/:id/explain`), salt-okunur
   `.agents/dosya-sahipligi.md` okuyucusu ve anında ekran geçişli yükleme durumu eklendi.
@@ -1636,7 +1740,7 @@ KAPANMIŞ sayılmaz (koşum disiplini).
     const I18N = {
       tr: {
         skip: "Ana içeriğe geç", search: "Proje, faz, dosya veya madde ara", mapSearchLabel: "Haritada ara", mapSearchPlaceholder: "Dosya veya düğüm ara…", mapSearchResults: "arama sonucu", mixedMode: "Karma veri", themeDark: "Açık temaya geç", themeLight: "Koyu temaya geç",
-        tabMap: "Harita", tabTimeline: "Zaman", tabDelta: "Delta", tabCompliance: "Uyum", planHeaderLabel: "PLAN.md kapsamı · faz / madde / tamam", viewTabs: "Kokpit görünümleri", signalRegion: "Dikkat ve süreç sinyalleri", phaseNav: "Faz planları",
+        tabMap: "Harita", tabTimeline: "Zaman çizgisi", tabDelta: "Değişiklik etkisi", tabCompliance: "Uyum", planHeaderLabel: "PLAN.md kapsamı · faz / madde / tamam", viewTabs: "Kokpit görünümleri", signalRegion: "Dikkat ve süreç sinyalleri", phaseNav: "Faz planları",
         attentionTitle: "Faz planı canlı; harita örnek veri kullanıyor", attentionBody: "Faz ayrıntıları PLAN.md'den okunur. Kod eşlemesi olmayan alanlarda tahmin gösterilmez.", snapshotAttentionTitle: "Fazlar görünür; plan gömülü anlık görüntüden okunuyor", snapshotAttentionBody: "Dosya doğrudan açıldığı için canlı PLAN.md erişimi yok. Sunucu adresinde otomatik olarak güncel kaynağa geçilir.", signalSync: "Defter", signalViolation: "İhlal", signalDecision: "Karar", sampleResult: "örnek sonuç",
         navigator: "Gezinme", phases: "Faz planları", phaseHint: "Seçin; alt maddeler ve beklenen çıktı denetçide açılsın", livePlanSource: "PLAN.md canlı kaynağı", snapshotPlanSource: "PLAN.md gömülü anlık görüntüsü", allPhases: "Tüm fazlar", p0: "Güven", p1: "Altyapı", p2: "Analiz", p25: "Öneriler", p3: "İş akışı", p4: "Yazım", p5: "Yayın",
         legend: "Durum dili", done: "Kodlandı", inProgress: "Sürüyor", planned: "Planlandı", blocked: "Engel / hata", workspaceLabel: "Çalışma alanı", resetFilter: "Filtreyi sıfırla", inspector: "Denetçi", zoomOut: "Uzaklaştır", zoomIn: "Yakınlaştır", fit: "Haritayı sığdır", mapHelp: "Ok, kaynak dosyadan bağımlı olduğu dosyaya gider; kesikli çizgi dinamik veya tür importudur.", plannedModule: "önerilen modül",
@@ -1864,7 +1968,8 @@ KAPANMIŞ sayılmaz (koşum disiplini).
     let workspaceNeedsReload = false;
     let activeSourceDocText = "";
     let connectState = { step: 1, source: null, addedProjectId: null, input: {}, verified: null, busy: false, error: "" };
-    let activeView = "map";
+    const landing = new URLSearchParams(location.search);
+    let activeView = landing.get("view") === "map" ? "map" : "overview";
     let selectedNode = null;
     let selectedPhase = "all";
     let mapSearchQuery = "";
@@ -2261,7 +2366,7 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       workspaceSummaryState = { projectId, status: "loading", summary: null, error: "" };
       renderOverviewView();
       try {
-        const summary = await apiRequest(`/api/projects/${encodeURIComponent(projectId)}/workspace`);
+        const summary = await apiRequest(`/api/projects/${encodeURIComponent(projectId)}/workspace?mode=quick`);
         if (requestId !== workspaceSummaryRequestId || projectId !== activeProjectId) return;
         workspaceSummaryState = { projectId, status: "ready", summary, error: "" };
         for (const card of summary.keyFiles || []) explainedFileCache.set(`${projectId}:${card.path}`, card);
@@ -2271,64 +2376,101 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       }
       renderOverviewView();
     }
+    let taskIndex = 0, taskPath = "", taskContext = "", taskReview = "";
+    const taskText = (tr,en) => language === 'tr' ? tr : en;
+    const taskIntro = () => taskText('Bir görev seç. Ortada kullanıcıya etkisini, sağda kimin neyi değiştirebileceğini gör.', 'Select a task. Review its impact in the center and file ownership on the right.');
+    function taskDialog(title,body,copy=false) {
+      $('#taskHeading').textContent=title;
+      $('#taskDialog pre').textContent=body;
+      $('#taskClose').textContent=taskText('Kapat','Close');
+      $('#taskCopy').hidden=!copy;
+      $('#taskCopy').textContent=taskText('Talebi kopyala','Copy request');
+      $('#taskDialog').showModal();
+    }
+    $('#taskClose').onclick=()=>$('#taskDialog').close();
+    $('#taskCopy').onclick=async()=>{
+      try { await navigator.clipboard.writeText($('#taskDialog pre').textContent); $('#taskCopy').textContent=taskText('Kopyalandı','Copied'); }
+      catch { $('#taskCopy').textContent=taskText('Metni seçip kopyala','Select and copy text'); }
+    };
+    $('#taskHelp').onclick=()=>taskDialog(taskText('Yardım','Help'),taskIntro()+'\n\n'+taskText('Projeler ile depo değiştir. Kanıtı incele ile belgeyi aç. Sahiplik kayıtları yerel belgeden okunur, canlı kilit değildir. Devir talebini kopyalayıp ilgili ajana ilet.', 'Switch repositories in Projects. Inspect evidence opens the source. Ownership records are local, not live locks. Copy a handoff request to the agent.'));
+    $('#taskHeader').onclick=event=>{
+      const target=event.target.closest('button');
+      if(target?.dataset.taskSection) showSection(target.dataset.taskSection);
+      if(target?.hasAttribute('data-task-language')) applyLanguage(language==='tr'?'en':'tr');
+    };
     function renderOverviewView() {
       const container = $('#overviewContent');
-      if (!container) return;
-      const state = workspaceSummaryState && workspaceSummaryState.projectId === activeProjectId ? workspaceSummaryState : null;
-      if (!state || state.status === "loading") {
-        container.innerHTML = `<div class="brief-empty">${escapeHtml(t("overviewLoading"))}</div>`;
+      const project = activeProject();
+      if (!project) return;
+      const state = workspaceSummaryState?.projectId === activeProjectId ? workspaceSummaryState : null;
+      const s = state?.summary, b = s?.brief, e = escapeHtml, tr = taskText;
+      const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+      $('#taskHeader').innerHTML = `<button data-task-section="projects">KokpitPro</button><small>/</small><b>${e(s?.displayName || project.name)}</b><small>/</small>${icon('branch')}<code>${e(project.branch)}</code>
+        <button class="push" data-task-section="projects">${t('projectsNav')}</button><button data-task-section="compare">${t('compareNav')}</button><button data-task-language>${language==='tr'?'EN':'TR'}</button>`;
+      $('#taskHelp').textContent = tr('Yardım','Help');
+      if (!s) {
+        container.innerHTML = state?.status === 'error'
+          ? `<div class="brief-empty">${e(t('overviewLoadError'))} ${e(state.error)} <button data-task-retry>${tr('Yeniden dene','Retry')}</button></div>`
+          : `<div class="brief-empty">${e(t('overviewLoading'))}</div>`;
         return;
       }
-      if (state.status === "error" || !state.summary) {
-        container.innerHTML = `<div class="brief-empty">${escapeHtml(t("overviewLoadError"))}: <code>${escapeHtml(state.error || "")}</code></div>`;
-        return;
-      }
-      const summary = state.summary;
-      const brief = summary.brief;
-      const stepsMarkup = brief.steps?.length
-        ? `<div class="brief-steps">${brief.steps.map((step, index) => `${index > 0 ? '<span class="brief-step-arrow" aria-hidden="true">→</span>' : ""}<span class="brief-step${step.highlight ? " is-highlight" : ""}"${step.detail ? ` title="${escapeHtml(step.detail)}"` : ""}>${escapeHtml(step.label)}</span>`).join("")}</div>`
-        : "";
-      const sourceLine = brief.source.line > 1 ? `:L${brief.source.line}` : "";
-      const openSourceButton = brief.readStatus !== "unreadable"
-        ? `<button class="text-button" type="button" data-overview-source="${escapeHtml(brief.source.path)}" data-overview-line="${brief.source.line}">${escapeHtml(t("briefOpenSource"))}</button>`
-        : "";
-      const heroMarkup = `<article class="overview-hero"><div class="overview-hero-head"><div><p class="eyebrow">${escapeHtml(summary.activePhase?.heading || summary.displayName)}</p><h2 class="brief-headline">${escapeHtml(brief.headline)}</h2>${brief.substatus ? `<p class="brief-substatus">${escapeHtml(brief.substatus)}</p>` : ""}</div><span class="brief-badge is-${escapeHtml(brief.statusKind)}">${escapeHtml(briefStatusLabel(brief.statusKind))}</span></div><p class="brief-summary">${escapeHtml(brief.summary)}</p>${stepsMarkup}<div class="overview-hero-actions"><button class="text-button primary" type="button" data-overview-copy-brief="1">${escapeHtml(t("briefCopyAction"))}</button>${openSourceButton}<button class="text-button" type="button" data-overview-jump-view="map">${escapeHtml(t("overviewOpenMap"))}</button><span class="brief-source-tag"><svg class="icon" aria-hidden="true"><use href="#i-file"></use></svg><code>${escapeHtml(brief.source.path)}${escapeHtml(sourceLine)}</code></span></div></article>`;
-
-      const filesMarkup = summary.keyFiles?.length
-        ? `<div class="overview-file-list">${summary.keyFiles.map(file => {
-          const impactText = file.inboundCount === null
-            ? t("overviewImpactUnmeasured")
-            : file.inboundCount > 0
-              ? `${file.inboundCount} ${t("overviewImpactImporters")}`
-              : t("overviewImpactLeaf");
-          const impactClass = file.inboundCount !== null && file.inboundCount >= 5 ? " is-central" : "";
-          return `<button class="overview-file-row" type="button" data-overview-file="${escapeHtml(file.path)}"><div class="overview-file-top"><span class="overview-file-title">${escapeHtml(localized(file.plainTitle))}</span><span class="overview-impact-chip${impactClass}">${escapeHtml(impactText)}</span></div><span class="overview-file-summary">${escapeHtml(localized(file.plainSummary))}</span><span class="overview-file-meta"><code>${escapeHtml(file.path)}</code>${file.testPaths?.length ? `<span>· ${file.testPaths.length} test</span>` : ""}</span></button>`;
-        }).join("")}</div>`
-        : `<p class="overview-empty-note">${escapeHtml(t("overviewNoFiles"))}</p>`;
-
-      const nextMarkup = summary.nextItems?.length
-        ? `<div class="overview-task-list">${summary.nextItems.map(item => `<div class="overview-task-row"><span class="status-mark ${statusClass(item.status)}"></span><span>${escapeHtml(item.title)}</span><small>L${item.line}</small></div>`).join("")}</div>`
-        : `<p class="overview-empty-note">${escapeHtml(t("overviewNoNextItems"))}</p>`;
-
-      const docsMarkup = summary.relatedDocs?.length
-        ? `<div class="overview-doc-list">${summary.relatedDocs.map(doc => `<button class="overview-doc-row" type="button" data-overview-source="${escapeHtml(doc.path)}" data-overview-line="1"><div class="overview-doc-top"><span class="overview-doc-title">${escapeHtml(doc.title)}</span><span class="overview-impact-chip">${doc.lineCount} ${escapeHtml(t("briefSourceLines"))}</span></div>${doc.summary ? `<span class="overview-doc-summary">${escapeHtml(doc.summary)}</span>` : ""}<span class="overview-file-meta"><code>${escapeHtml(doc.path)}</code></span></button>`).join("")}</div>`
-        : `<p class="overview-empty-note">${escapeHtml(t("overviewNoDocs"))}</p>`;
-
-      const doneMarkup = summary.recentDone?.length
-        ? `<div class="overview-task-list">${summary.recentDone.map(item => `<div class="overview-task-row"><span class="status-mark done"></span><span>${escapeHtml(item.title)}</span><small>L${item.line}</small></div>`).join("")}</div>`
-        : `<p class="overview-empty-note">${escapeHtml(t("overviewNoRecentDone"))}</p>`;
-
-      const ownershipRows = summary.ownership?.entries?.length
-        ? `<div class="overview-owner-list">${summary.ownership.entries.map(entry => `<div class="overview-owner-row"><strong>${escapeHtml(entry.owner)}</strong><code>${escapeHtml(entry.scope)}</code>${entry.note ? `<span>${escapeHtml(entry.note)}</span>` : ""}</div>`).join("")}</div>`
-        : "";
-      const ownershipSourceBtn = summary.ownership?.sourcePath
-        ? `<button class="text-button" type="button" data-overview-source="${escapeHtml(summary.ownership.sourcePath)}" data-overview-line="1">${escapeHtml(t("briefOpenSource"))}</button>`
-        : "";
-      const limitsMarkup = summary.limitations?.length
-        ? `<section class="brief-limits"><div class="brief-limits-head"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><span>${escapeHtml(t("briefLimitsTitle"))}</span></div><ul class="brief-limits-list">${summary.limitations.map(lim => `<li>${escapeHtml(language === "tr" ? lim.tr : lim.en)}</li>`).join("")}</ul></section>`
-        : "";
-
-      container.innerHTML = `${heroMarkup}<div class="overview-grid"><div class="overview-col"><section class="overview-section"><div class="overview-section-head"><h2>${escapeHtml(t("overviewKeyFiles"))}</h2><span>${summary.keyFiles?.length || 0}</span></div><p class="overview-section-hint">${escapeHtml(t("overviewKeyFilesHint"))}</p>${filesMarkup}</section><section class="overview-section"><div class="overview-section-head"><h2>${escapeHtml(t("overviewNextItems"))}</h2><span>${summary.activePhase ? `${summary.activePhase.doneCount}/${summary.activePhase.totalCount}` : ""}</span></div>${nextMarkup}</section></div><div class="overview-col"><section class="overview-section"><div class="overview-section-head"><h2>${escapeHtml(t("overviewRelatedDocs"))}</h2><span>${summary.relatedDocs?.length || 0}</span></div>${docsMarkup}</section><section class="overview-section"><div class="overview-section-head"><h2>${escapeHtml(t("overviewRecentDone"))}</h2><span>${summary.recentDone?.length || 0}</span></div>${doneMarkup}</section><section class="overview-section"><div class="overview-section-head"><h2>${escapeHtml(t("overviewOwnershipTitle"))}</h2>${ownershipSourceBtn}</div>${ownershipRows}<p class="overview-empty-note">${escapeHtml(localized(summary.ownership.note))}</p></section></div></div>${limitsMarkup}`;
+      const docs = s.relatedDocs || [], owners = s.ownership.entries;
+      const files = s.keyFiles.filter(f => f.canOpenSource);
+      const tasks = s.nextItems.length ? s.nextItems.map(i=>({label:i.title,detail:i.detail,line:i.line})) : b.steps;
+      const title = s.activePhase?.heading || b.headline;
+      const list = [{label:b.headline,detail:b.summary}, ...tasks.filter(i=>i.label!==b.headline)];
+      const task = list[taskIndex] || list[0];
+      const file = files.find(f=>f.path===taskPath) || (!taskIndex && files[0]);
+      const path = file?.path || (task.line ? project.planFile : b.source.path);
+      const line = file ? 1 : task.line || b.source.line;
+      const base = p=>p.split('/').pop();
+      const src = (p,l,text)=>`<button data-overview-source="${e(p)}" data-overview-line="${l}" title="${e(p)}">${icon('file')}${e(text)}</button>`;
+      const pick = (attr,active,label,lead)=>`<button class="pick${active?' active':''}" aria-pressed="${active}" ${attr} title="${e(label)}">${lead}<span>${e(label)}</span></button>`;
+      const cap = label=>`<div class="caption">${e(label)}</div>`;
+      const item = (label,status,detail,cls='')=>`<div class="item"><div class="row"><b>${e(label)}</b><small class="push ${cls}">${e(status)}</small></div><p>${e(detail)}</p></div>`;
+      const matches = owners.filter(o=>o.scope.includes(path));
+      const agent = o=>`<div class="agent"><em>${e(o.owner.slice(0,2).toUpperCase())}</em><div><b>${e(o.owner)}</b><p class="blue">${tr('Sahiplik kaydı','Ownership record')}</p><code title="${e(o.scope)}">${e(o.scope)}</code><p>${e(o.note)}</p></div></div>`;
+      const suggestion = (tag,name,scope,detail)=>`<div class="agent"><em>${tag}</em><div><b>${name}</b><p class="gold">${tr('Öneri · atanmadı','Suggested · unassigned')}</p><code>${e(scope)}</code><p>${detail}</p></div></div>`;
+      const test = file?.testPaths[0];
+      const cases = file?.testCases || [];
+      const defaults = cases.find(c=>/seçim yoksa|no preference/i.test(c));
+      const persistence = cases.find(c=>/kalıcıdır|persists/i.test(c));
+      const launch = defaults && persistence && /kabuğu açar/i.test(defaults) && /kabuğu kapatır/i.test(persistence);
+      const taskTitle = launch ? tr('İlk açılışta hangi ekran gelir?','Which view opens on first visit?') : task.label;
+      const taskDetail = launch ? tr('Tercih kaydı yoksa yeni çalışma alanı açılır. Kullanıcı eski görünüme dönerse uygulama bu seçimi hatırlar.','The new workspace opens without a preference. Switching back to the previous view is remembered.') : task.detail || b.summary || b.substatus;
+      const contact = tr('Dosyayı değiştirmeden önce sahibinden devir iste.','Ask the owner for a handoff before editing.');
+      const warning = matches.length ? contact : tr('Yazmaya başlamadan önce dosya sahibini doğrula. Aynı dosyayı iki ajana verme.','Confirm the owner first. Do not assign the same file to two agents.');
+      const check = tr('Test sonucu bekleniyor','Test result pending');
+      const review = tr('Görev paylaşımını incele','Review assignments');
+      const source = b.source;
+      const stale = s.connectionState !== 'ready';
+      container.innerHTML = `<div class="task-grid"><aside>
+        ${cap(tr('ÇALIŞMA ALANI','WORKSPACE'))}<h2>${e(title)}</h2><p>${e(b.substatus || briefStatusLabel(b.statusKind))}</p><hr>
+        ${cap(tr('İŞ SIRASI','WORK QUEUE'))}${list.map((i,n)=>pick(`data-task-index="${n}"`,taskIndex===n,n===0 && files[0]?.testCases?.some(c=>/seçim yoksa/i.test(c))?tr('Açılış davranışı','Startup behavior'):i.label,String(n+1).padStart(2,'0'))).join('')}<hr>
+        ${cap(tr('İLGİLİ DOSYALAR','RELATED FILES'))}${files.slice(0,2).map(f=>pick(`data-overview-file="${e(f.path)}"`,file===f,/\.(test|spec)\./.test(f.basename)?tr("Kabul testi","Acceptance test"):f.basename,icon('file'))).join('')}
+        ${pick(`data-overview-source="${e(source.path)}" data-overview-line="${source.line}"`,!file,`${tr('Durum belgesi','Status document')} · ${source.section || source.line}`,icon('file'))}
+        <details><summary>${tr('Tüm dosyalar','All files')}</summary>${files.slice(2).map(f=>pick(`data-overview-file="${e(f.path)}"`,file===f,f.basename,icon('file'))).join('')}${docs.filter(d=>d.path!==source.path).map(d=>src(d.path,1,base(d.path))).join('')}</details>
+        <hr>${cap(tr('İLK KEZ Mİ BURADASIN?','FIRST VISIT?'))}<p>${taskIntro()}</p></aside>
+        <article><div class="row">${icon('folder')}<small>${e(path.split('/').slice(0,-1).join(' / '))} / <b class="blue">${e(base(path))}</b></small></div>
+        <h1>${e(taskTitle)}</h1><p>${e(taskDetail)}</p>
+        <div class="box warn"><h3 class="row">${icon('shield')}${matches.length ? e(matches.map(m=>m.owner).join(', ')) : tr('Dosya sahipliği doğrulanmadı','File ownership unconfirmed')}</h3><p>${warning}</p></div>
+        <div class="box"><div class="row"><h2>${tr('Neyi doğrulamalıyız?','What should we verify?')}</h2><small class="push">${tr('Kontrol listesi','Checklist')}</small></div>
+        ${launch ? item(tr('İlk ziyaret','First visit'),check,defaults,'gold') : file ? item(file.basename,tr('Ad eşleşmesi','Name match'),localized(file.plainSummary),'blue') : item(tr('Kaynak','Source'),source.section || '',source.path,'blue')}
+        ${launch ? item(tr('Eski görünüme dönüş','Return to the old view'),check,persistence,'gold') : item(tr('Kabul testi','Acceptance test'),test?check:tr('Eşleşme yok','No match'),test || tr('Beklenen davranışı ve geri dönüş yolunu test et.','Test the expected behavior and the fallback.'),'gold')}
+        ${item(tr('Canlı sürüm','Production'),tr('Doğrulanmadı','Unverified'),tr('Aynı sürümde kullanıcı akışını baştan sona kontrol et.','Check the complete user journey on the same release.'))}</div>
+        <div class="box"><div class="row"><div><h3>${test?tr('Test dosyası','Test file'):tr('Kaynak belge','Source document')}</h3><p><code>${e(base(test||source.path))}</code></p></div><div class="push">${src(test||source.path,test?1:source.line,tr('Kanıtı incele','Inspect evidence'))}</div></div></div>
+        <div class="row" style="margin-top:16px">${src(path,line,tr('Kaynağı aç','Open source'))}<button data-overview-copy-brief>${tr('Brifing kopyala','Copy brief')}</button></div>
+        ${stale?`<p class="gold">${tr('İndeks güncel değil. Haritayı ölçmeden önce kaynakları yenile.','Index out of date. Refresh before measuring the map.')}</p>`:''}
+        <details><summary>${t('briefLimitsTitle')}</summary>${s.limitations.map(l=>`<p>${e(localized(l))}</p>`).join('')}<p>${tr('Dosya önerileri ad eşleşmesine dayanır. Bağımlılıklar Harita açılınca ölçülür.','File suggestions use name matches. Dependencies are measured in Map.')}</p></details>
+        </article><aside>${cap(tr('AJAN KOORDİNASYONU','AGENT COORDINATION'))}<h2>${tr('Kim, nerede çalışıyor?','Who is working where?')}</h2>
+        ${owners.length ? [...matches,...owners.filter(o=>!matches.includes(o))].slice(0,2).map(agent).join('') :
+          suggestion('01',tr('Uygulama','Implementation'),base(path),tr('Değişikliği hazırlar.','Prepare the change.'))+suggestion('02',tr('Doğrulama','Verification'),test?base(test):tr('Kabul senaryosu','Acceptance scenario'),tr('Ayrı dosyada testi hazırlar.','Prepare tests separately.'))}
+        <hr>${cap(tr('ÖNERİLEN SONRAKİ ADIM','SUGGESTED NEXT STEP'))}<h3>${matches.length?tr('Devir bekle','Wait for handoff'):tr('Testi paralel yürüt','Run tests in parallel')}</h3>
+        <p>${matches.length?contact:tr('Testi ayrı bir dosyada hazırla. Değişiklik teslim edilince aynı sürümde çalıştır.','Prepare a separate test. Run it on the same revision after handoff.')}</p>
+        <button class="cta" data-task-review>${review}</button><button data-task-handoff>${tr('Dosya devri iste','Request handoff')}</button>
+        <hr><div class="row">${icon('shield')}<b>${tr('Birleştirme yetkisi sende','You control merging')}</b></div><div class="foot">${tr('Dosya devri, ana dala birleştirme veya yayın izni vermez.','Handoff does not grant permission to merge or deploy.')}</div></aside></div>`;
+      taskContext = [s.displayName,task.label,path].join('\n');
+      taskReview = [taskContext, ...(!owners.length ? [tr('Öneri · Uygulama ve test farklı kişilerde. Henüz atama yapılmadı.','Suggested · Separate implementation and verification. No assignments yet.'),test || ''] : []),...owners.map(o=>`${o.owner} · ${o.scope}\n${o.note}`),localized(s.ownership.note),warning].join('\n\n');
     }
     function renderFileCardInspector(card) {
       if (!card) return;
@@ -2367,6 +2509,7 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       if (!activeProject() && section !== "projects") { showToast(language === "tr" ? "Önce bir repo ekleyip doğrulayın." : "Add and verify a repository first."); section = "projects"; }
       if (section === "workspace" && activeProject().locked) { section = "projects"; showToast(language === "tr" ? "Bu proje için GitHub yetkisi doğrulanmadan çalışma alanı açılamaz." : "Verify GitHub access before opening this workspace."); }
       activeSection = section;
+      document.body.classList.toggle("task-mode", section === "workspace" && activeView === "overview");
       $('#projectsScreen').hidden = section !== "projects";
       $('#workspaceScreen').hidden = section !== "workspace";
       $('#compareScreen').hidden = section !== "compare";
@@ -2394,6 +2537,7 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       remapState = null;
       complianceState = null;
       workspaceSummaryState = null;
+      taskIndex = 0; taskPath = ""; taskContext = ""; taskReview = "";
       workspaceSummaryRequestId += 1;
       explainedFileCache = new Map();
       selectedPhaseItem = null;
@@ -2418,9 +2562,9 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       updatePlanSourceLabels();
       if (options.openView) showView(options.openView, { skipFetch: true });
       if (options.openWorkspace) showSection("workspace", { skipViewFetch: true });
+      if (activeView === "overview") { void loadWorkspaceSummary(); return; }
       await loadDiagramData();
-      if (projectId !== activeProjectId) return;
-      void loadWorkspaceSummary();
+      if (projectId !== activeProjectId || activeView === "overview") return;
       void loadCompliance();
       void loadRemap();
       restoreMapContext();
@@ -2676,9 +2820,19 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       // uyum kaydı yalnız Uyum, graf seçimi yalnız Harita görünümünde geçerlidir.
       if (selectedNode && !inspectorSelectionBelongsToView(selectedNode, view)) resetInspector();
       activeView = view;
+      document.body.classList.toggle("task-mode", activeSection === "workspace" && view === "overview");
+      if (!options.skipFetch && activeSection === "workspace" && view !== "overview" && !diagramState) {
+        const id = activeProjectId;
+        void loadDiagramData().then(() => {
+          if (id !== activeProjectId || activeView === "overview") return;
+          restoreMapContext(); renderPhaseRail(); renderGraph();
+        });
+        void loadCompliance(); void loadRemap();
+      }
       $$('.view-tab').forEach(tab => { const isActive = tab.dataset.view === view; tab.setAttribute("aria-selected", String(isActive)); tab.tabIndex = isActive ? 0 : -1; });
       $$('.view-panel').forEach(panel => { panel.hidden = panel.id !== `view-${view}`; });
       updateViewCopy();
+      if (view === "map" && diagramState) renderGraph();
       if (view === "overview") {
         if (!options.skipFetch && (!workspaceSummaryState || workspaceSummaryState.projectId !== activeProjectId)) void loadWorkspaceSummary();
         else renderOverviewView();
@@ -3297,7 +3451,7 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       // React Flow görünmeyen katalog ekranında sıfır boyutla kurulursa kayıtlı
       // viewport'u minimum zoom ile ezebilir. Harita yalnız çalışma alanı
       // görünür olduktan sonra mount edilir; showSection bunu tekrar çağırır.
-      if ($('#workspaceScreen').hidden) return;
+      if ($('#workspaceScreen').hidden || activeView !== "map") return;
       const project = activeProject();
       const diagram = activeDiagram();
       if (!diagram) {
@@ -3616,7 +3770,16 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       const jumpView = event.target.closest('[data-overview-jump-view]');
       if (jumpView) { showView(jumpView.dataset.overviewJumpView); return; }
       const fileBtn = event.target.closest('[data-overview-file]');
-      if (fileBtn) { void explainAndOpenFile(fileBtn.dataset.overviewFile); }
+      const step = event.target.closest('[data-task-index]');
+      if (step || fileBtn) {
+        if (step) taskIndex = Number(step.dataset.taskIndex);
+        taskPath = fileBtn?.dataset.overviewFile || "";
+        renderOverviewView();
+        return;
+      }
+      if (event.target.closest('[data-task-retry]')) void loadWorkspaceSummary();
+      if (event.target.closest('[data-task-review]')) taskDialog(taskText('Görev paylaşımı','Assignments'),taskReview);
+      if (event.target.closest('[data-task-handoff]')) taskDialog(taskText('Dosya devri · taslak','File handoff · draft'),taskContext+'\n\n'+taskText('Bu dosyayı devralabilir miyim? Son commit ve test sonuçlarını paylaş. Onay gelene kadar dosyaya yazmayacağım.','May I take over this file? Share the last commit and test results. I will wait for confirmation before editing.'),true);
     });
     $('#graphNodes').addEventListener("click", event => { const button = event.target.closest('.map-node'); if (button) selectMapNode(button.dataset.node); });
     $('#inspectorBody').addEventListener("toggle", event => {
@@ -3733,7 +3896,7 @@ KAPANMIŞ sayılmaz (koşum disiplini).
       }
       const button = event.target.closest('[data-project-open]');
       if (!button) return;
-      await activateProject(button.dataset.projectOpen, { openWorkspace: true, openView: button.dataset.openView || undefined });
+      await activateProject(button.dataset.projectOpen, { openWorkspace: true, openView: button.dataset.openView || (landing.get("view")==="map" ? "map" : "overview") });
     }
     $('#projectList').addEventListener("click", handleProjectAction);
     $('#compareScreen').addEventListener("click", async event => {
@@ -3791,8 +3954,11 @@ KAPANMIŞ sayılmaz (koşum disiplini).
         await loadMapRuntime();
         await loadProjectRegistry({ deferAnalysis: true });
         applyLanguage(language);
-        showView("map");
-        if (activeSection === "projects") showSection("projects");
+        showView(activeView, {skipFetch:true});
+        if (activeProject() && !activeProject().locked && landing.get("section") !== "projects") {
+          workspaceNeedsReload = false;
+          showSection("workspace");
+        } else showSection("projects");
         document.body.dataset.appReady = "true";
       } catch (error) {
         document.body.dataset.appReady = "error";

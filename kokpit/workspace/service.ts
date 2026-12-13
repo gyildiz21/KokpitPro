@@ -1,3 +1,5 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { scanRoadmapText } from '../parser/roadmap';
@@ -99,6 +101,11 @@ export async function readAllowedWorkspaceSource(
     if (project.source.type !== 'local') return null;
     const normalized = requestedPath.trim().replaceAll('\\', '/').replace(/^\/+/, '');
     if (!ALLOWED_CODE_EXT_RE.test(normalized)) return null;
+    const hints = await taskFiles(project, await buildProjectBrief(project));
+    if (hints.some(card => card.path === normalized)) {
+        const file = readMeasuredCodeFile(project, normalized);
+        return file && { ...file, projectId: project.id, sourceType: 'local' };
+    }
     const diagram = await buildProjectDiagram(workspaceDiagramInput(project));
     if (!diagram.measurable) return null;
     if (!diagram.receipt.graph.nodes.some((n) => n.path === normalized)) return null;
@@ -382,9 +389,51 @@ export async function explainSingleProjectFile(
     });
 }
 
+// Match tracked filenames against the active document. These are hints, never
+// dependency measurements. Only the displayed shortlist may be previewed.
+async function taskFiles(project: ProjectRecord, brief: Awaited<ReturnType<typeof buildProjectBrief>>) {
+    if (project.source.type !== 'local') return [];
+    const root = project.source.root;
+    const phase = brief.headline.toLowerCase().match(/([a-z]{3,})\s+(\d+[a-z]?)/);
+    const tokens = (brief.headline + ' ' + brief.summary).toLowerCase().match(/[a-z][a-z0-9]{2,}|\b[a-z]\d+\b/g) ?? [];
+    const words = [...new Set(tokens)].filter(w => !['main','test','src','js','com','docs','app','bir'].includes(w));
+    if (!words.length) return [];
+    try {
+        const { stdout } = await promisify(execFile)('git', ['-C',root,'ls-files','-z'], {
+            windowsHide: true, maxBuffer: 8 * 1024 * 1024, timeout: 4000, encoding: 'utf8',
+        });
+        const paths = stdout.split('\0').filter(p => /^(src|frontend|backend|functions|kokpit|packages|app|services|scripts)\/[^:]+[.][cm]?[jt]sx?$/i.test(p)
+            && !/(^|\/)(?:\.|dist\/|node_modules\/|build\/|coverage\/)|(?:secret|credential|private|password)/i.test(p));
+        const matches = paths.map(path => {
+            const name = path.split('/').pop()!.split('.').slice(0,-1).join('.').toLowerCase();
+            const score = (phase && name.includes(phase[1]! + phase[2]!) ? 100 : 0) + words.reduce((sum,w,i) => sum + (name.includes(w) ? (i === 0 ? 20 : i < 3 ? 5 : 1) : 0),0);
+            return {path,score};
+        }).filter(x => x.score).sort((a,b) => b.score-a.score || a.path.length-b.path.length);
+        const selected = new Set<string>();
+        for (const {path} of matches.slice(0,6)) {
+            const stem = path.replace(/\.[^/]*$/, '');
+            const sibling = paths.find(p => p.startsWith(stem+'.') && !/\.(test|spec)\./i.test(p));
+            if (sibling) selected.add(sibling);
+            selected.add(path);
+        }
+        return [...selected].slice(0,6).flatMap(path => {
+            const file = readMeasuredCodeFile(project,path);
+            if (!file) return [];
+            const testPaths = [...selected].filter(p => p !== path && p.startsWith(path.replace(/\.[^/]*$/, '')+'.') && /\.(test|spec)\./i.test(p));
+            const test = testPaths[0] && readMeasuredCodeFile(project,testPaths[0]);
+            const testCases = test ? [...test.content.matchAll(/^\s*(?:it|test)\(\s*['"]([^'"\r\n]{1,140})['"]/gm)]
+                .slice(0,3).map(match => match[1]!) : [];
+            return [{...explainProjectFile({
+                path, content:file.content, nodeId:null, inboundCount:null, outboundCount:null,
+                testPaths, phaseHeading:null, canOpenSource:true,
+            }),testCases}];
+        });
+    } catch { return []; }
+}
+
 export async function buildWorkspaceSummary(
     project: ProjectRecord,
-    deps?: { now?: () => Date },
+    deps?: { now?: () => Date; quick?: boolean },
 ): Promise<WorkspaceTaskSummaryType> {
     const nowFn = deps?.now ?? (() => new Date());
     const generatedAt = nowFn().toISOString();
@@ -440,10 +489,10 @@ export async function buildWorkspaceSummary(
         };
 
     // 3. Build deterministic plain-language key file cards from measured graph (cache-backed!)
-    const keyFiles: WorkspaceFileCard[] = [];
+    const keyFiles: WorkspaceFileCard[] = deps?.quick ? await taskFiles(project, brief) : [];
     const usedPaths = new Set<string>();
 
-    if (project.source.type === 'local') {
+    if (!deps?.quick && project.source.type === 'local') {
         const diagram = await buildProjectDiagram(workspaceDiagramInput(project));
 
         if (diagram.measurable) {

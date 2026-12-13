@@ -21,7 +21,7 @@ import { countSyncStale, deriveSyncEntries, type SyncCommit, type SyncFileSet, t
 const EXCLUDED_DIRS = new Set([
     'node_modules', '.git', '.kokpit', '.codex-tmp', 'dist', 'build', 'output',
     'test-results', 'coverage', '.next', '.vercel', 'playwright-report', '.github',
-    'artifacts', 'vendor',
+    'artifacts', 'vendor', '.worktrees',
 ]);
 const CODE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.css', '.html', '.vue']);
 const MAX_FILES = 400;
@@ -96,7 +96,8 @@ function collectLocalFiles(root: string, state: ScanState): LocalFileSlice[] {
                 continue;
             }
             if (entry.isDirectory()) {
-                if (EXCLUDED_DIRS.has(entry.name)) continue;
+                if (EXCLUDED_DIRS.has(entry.name) ||
+                    (entry.name === 'worktrees' && /[\\/]\.(?:claude|codex)$/.test(dir))) continue;
                 visit(full);
                 continue;
             }

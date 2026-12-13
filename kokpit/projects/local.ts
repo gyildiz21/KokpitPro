@@ -80,9 +80,12 @@ export async function refreshProjectFreshness(project: ProjectRecordType): Promi
  * çalışma ağacı aynı commit makbuzu gibi sunulamaz.
  */
 export async function readLocalRevision(root: string): Promise<LocalRevision> {
-    const branch = (await git(root, ['branch', '--show-current'])) || 'DETACHED';
-    const commit = await git(root, ['rev-parse', 'HEAD']);
-    const status = await gitRaw(root, ['status', '--porcelain=v1', '-z', '--untracked-files=all']);
+    const [branchName, commit, status] = await Promise.all([
+        git(root, ['branch', '--show-current']),
+        git(root, ['rev-parse', 'HEAD']),
+        gitRaw(root, ['status', '--porcelain=v1', '-z', '--untracked-files=all']),
+    ]);
+    const branch = branchName || 'DETACHED';
     if (!status) return { branch, commit, dirty: false, kind: 'commit', revision: commit };
 
     const diff = await gitRaw(root, ['diff', '--binary', '--no-ext-diff', 'HEAD', '--', '.']);

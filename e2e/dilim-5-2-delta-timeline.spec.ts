@@ -180,7 +180,7 @@ async function waitForMap(page: Page): Promise<void> {
 }
 
 async function openWorkspace(page: Page, projectName: string): Promise<void> {
-    await page.goto('/arayuz-onizleme.html');
+    await page.goto('/arayuz-onizleme.html?section=projects&view=map');
     await expect(page.locator('#activeProjectName')).toHaveText(projectName);
     await page.locator('.primary-nav-button[data-section="workspace"]').click();
     await waitForMap(page);
@@ -327,7 +327,7 @@ test.describe('Dilim 5.2 gerçek sunucu sözleşmesi (maskesiz — S9 deseni)', 
 
     test('S3b · gerçek UI faz açıklamasını ve kabul sınırını gösterir; Uyum geçişinde faz denetçisini sıfırlar', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
-        await page.goto('/arayuz-onizleme.html');
+        await page.goto('/arayuz-onizleme.html?section=projects&view=map');
         await expect(page.locator('body')).toHaveAttribute('data-app-ready', 'true', { timeout: 30_000 });
         await expect(page.locator('#activeProjectName')).toHaveText('KokpitPro');
         await page.locator('.primary-nav-button[data-section="workspace"]').click();

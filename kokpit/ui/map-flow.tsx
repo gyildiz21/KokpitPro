@@ -334,7 +334,8 @@ const api = {
     clear() {
         instance = null;
         viewportOperation = Promise.resolve();
-        root?.render(null);
+        root?.unmount();
+        root = null;
     },
     zoomIn() { return enqueueViewportOperation((current) => current.zoomIn({ duration: 180 })); },
     zoomOut() { return enqueueViewportOperation((current) => current.zoomOut({ duration: 180 })); },

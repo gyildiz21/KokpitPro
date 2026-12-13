@@ -153,7 +153,7 @@ describe('Dilim 2 real-map wiring', () => {
         expect(preview).toContain('function nodeMatchesMapSearch(node)');
         expect(preview).toContain('id="mapSearch"');
         expect(preview).toContain('restoreMapContext();');
-        expect(preview).toContain("if ($('#workspaceScreen').hidden) return;");
+        expect(preview).toContain(`if ($('#workspaceScreen').hidden || activeView !== "map") return;`);
         expect(mapFlowSource).toContain('data-map-group-id={groupId}');
         expect(mapFlowSource).toContain('edgesFocusable');
         expect(mapFlowSource).toContain('onViewportChange');
@@ -342,7 +342,7 @@ describe('Stage 1B workspace task overview and plain-language explainer wiring',
     });
 
     it('wires live workspace summary, on-demand file explainer, and resets state on project switch', () => {
-        expect(preview).toContain('/workspace`');
+        expect(preview).toContain('/workspace?mode=quick`');
         expect(preview).toContain('/explain?path=${encodeURIComponent(relativePath)}');
         expect(preview).toContain('async function loadWorkspaceSummary()');
         expect(preview).toContain('function renderFileCardInspector(card)');
